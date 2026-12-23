@@ -2,90 +2,544 @@
 <html lang="ca">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Dia a Dia</title>
   <meta name="theme-color" content="#0f766e" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon-192.png" />
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --fg: #f8fafc; --muted: #94a3b8; --primary: #0f766e; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --danger: #b91c1c;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); padding: 20px; }
-    .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 16px; }
-    .card { background: var(--card); border-radius: 14px; padding: 18px; }
-    h1 { margin: 0 0 6px; font-size: 1.5rem; }
-    p, label { color: var(--muted); font-size: 0.95rem; }
-    textarea, input { width: 100%; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: var(--fg); padding: 10px; margin-top: 6px; }
-    button { background: var(--primary); color: #fff; border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; margin-top: 10px; }
-    ul { margin: 10px 0 0; padding-left: 20px; }
-    li { margin: 6px 0; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      padding: 16px 14px 40px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    h2 { margin: 0 0 8px; font-size: 1.05rem; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--card-2);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      margin: 0;
+      padding: 10px 6px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .panel { display: none; gap: 14px; }
+    .panel.active { display: grid; }
+    label { display: block; color: var(--muted); font-size: 0.88rem; margin-top: 10px; }
+    input, textarea, select {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--fg);
+      font: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .tab-btn { font-size: 0.82rem; padding: 9px 4px; }
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.sec { background: #334155; }
+    button.del { background: transparent; color: #f87171; border: 1px solid #7f1d1d; padding: 4px 9px; font-size: 0.82rem; }
+    .list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .item-main { display: flex; align-items: flex-start; gap: 10px; min-width: 0; flex: 1; }
+    .item-main input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; flex-shrink: 0; }
+    .item-text { word-break: break-word; }
+    .done { text-decoration: line-through; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: #0f766e33;
+      color: #5eead4;
+      border: 1px solid #0f766e;
+    }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .total-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .hidden { display: none !important; }
+    details summary { cursor: pointer; font-weight: 600; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="card">
-      <h1>Dia a Dia</h1>
-      <p>Briefing, tasques i configuració local (PWA activa a GitHub Pages).</p>
-    </div>
-
-    <div class="card">
-      <strong>Nova nota o prioritat</strong>
-      <input id="noteInput" placeholder="Ex: Revisar quadre elèctric o llista de materials..." />
-      <div class="row">
-        <button id="addBtn" type="button">Afegir</button>
-        <button id="exportBtn" type="button">Exportar JSON</button>
+    <div class="card header">
+      <div>
+        <h1>Dia a Dia</h1>
+        <p class="sub">Briefing, agenda, materials i pressupostos en local.</p>
       </div>
-      <ul id="noteList"></ul>
+      <div class="row" style="margin-top:0;">
+        <button id="exportBtn" type="button" class="sec">Exportar JSON</button>
+        <button id="importBtn" type="button" class="sec">Importar</button>
+        <input id="importFile" type="file" accept=".json,application/json" class="hidden" />
+      </div>
     </div>
 
+    <nav class="tabs" aria-label="Seccions principals">
+      <button type="button" class="tab-btn active" data-tab="briefing">Briefing</button>
+      <button type="button" class="tab-btn" data-tab="agenda">Agenda</button>
+      <button type="button" class="tab-btn" data-tab="materials">Materials</button>
+      <button type="button" class="tab-btn" data-tab="pressupostos">Pressupostos</button>
+    </nav>
+
+    <!-- BRIEFING -->
+    <section id="panel-briefing" class="panel active">
+      <div class="card">
+        <h2>Nova prioritat o pendent</h2>
+        <label>Descripció
+          <input id="taskText" placeholder="Ex: Revisar quadre elèctric, confirmar cita..." />
+        </label>
+        <div class="grid-2">
+          <label>Categoria
+            <select id="taskCat">
+              <option value="EW">EW</option>
+              <option value="Taller">Taller</option>
+              <option value="Casa">Casa</option>
+              <option value="Correu">Correu</option>
+            </select>
+          </label>
+          <label>Estat / Prioritat
+            <select id="taskPrio">
+              <option value="Prioritat">Prioritat</option>
+              <option value="Avui">Per avui</option>
+              <option value="Bloqueig">Bloqueig</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <button id="addTaskBtn" type="button">Afegir al briefing</button>
+          <button id="clearDoneTasksBtn" type="button" class="sec">Netejar fetes</button>
+        </div>
+        <ul id="taskList" class="list"></ul>
+      </div>
+    </section>
+
+    <!-- AGENDA -->
+    <section id="panel-agenda" class="panel">
+      <div class="card">
+        <h2>Nou esdeveniment</h2>
+        <div class="grid-2">
+          <label>Data
+            <input id="evDate" type="date" />
+          </label>
+          <label>Hora
+            <input id="evTime" type="time" />
+          </label>
+        </div>
+        <label>Títol
+          <input id="evTitle" placeholder="Ex: Reunió manteniment, entrega encàrrec..." />
+        </label>
+        <label>Notes
+          <input id="evNote" placeholder="Lloc, persona de contacte o recordatori..." />
+        </label>
+        <div class="row">
+          <button id="addEvBtn" type="button">Afegir a l'agenda</button>
+        </div>
+        <ul id="evList" class="list"></ul>
+      </div>
+    </section>
+
+    <!-- MATERIALS -->
+    <section id="panel-materials" class="panel">
+      <div class="card">
+        <h2>Llista de materials</h2>
+        <label>Material o eina
+          <input id="matName" placeholder="Ex: Cable 2,5 mm, cargols M6, filament PETG..." />
+        </label>
+        <div class="grid-2">
+          <label>Quantitat
+            <input id="matQty" placeholder="Ex: 2 u. / 5 m" />
+          </label>
+          <label>On / Projecte
+            <select id="matTag">
+              <option value="EW">EW</option>
+              <option value="Taller">Taller</option>
+              <option value="Casa">Casa</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <button id="addMatBtn" type="button">Afegir material</button>
+          <button id="clearBoughtBtn" type="button" class="sec">Treure comprats</button>
+        </div>
+        <ul id="matList" class="list"></ul>
+      </div>
+    </section>
+
+    <!-- PRESSUPOSTOS -->
+    <section id="panel-pressupostos" class="panel">
+      <div class="card">
+        <h2>Partida de pressupost</h2>
+        <div class="grid-3">
+          <label>Concepte
+            <input id="budName" placeholder="Ex: Quadre elèctric, fusta..." />
+          </label>
+          <label>Quantitat
+            <input id="budQty" type="number" step="any" min="0" value="1" />
+          </label>
+          <label>Preu unit. (€)
+            <input id="budPrice" type="number" step="any" min="0" placeholder="0.00" />
+          </label>
+        </div>
+        <div class="row">
+          <button id="addBudBtn" type="button">Afegir partida</button>
+          <button id="clearBudBtn" type="button" class="sec">Buidar pressupost</button>
+        </div>
+        <ul id="budList" class="list"></ul>
+        <div class="total-box">
+          <span>Total estimat (sense IVA)</span>
+          <span id="budTotal">0,00 €</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONFIGURACIÓ -->
     <div class="card">
-      <strong>Configuració local</strong>
-      <label>Clau Gemini (es desa només en aquest navegador)
-        <input id="geminiKey" type="password" placeholder="AIza..." />
-      </label>
-      <button id="saveCfgBtn" type="button">Desar configuració</button>
+      <details>
+        <summary>Configuració local</summary>
+        <label>Clau API de Gemini (es desa només en aquest navegador)
+          <input id="geminiKey" type="password" placeholder="AIza..." />
+        </label>
+        <div class="row">
+          <button id="saveCfgBtn" type="button">Desar configuració</button>
+          <span id="cfgStatus" class="muted"></span>
+        </div>
+      </details>
     </div>
   </div>
 
   <script>
-    const KEY_NOTES = 'dia_a_dia_notes_v1';
+    const KEY_DATA = 'dia_a_dia_data_v2';
     const KEY_CFG = 'dia_a_dia_cfg_v1';
-    const noteInput = document.getElementById('noteInput');
-    const noteList = document.getElementById('noteList');
-    const geminiKey = document.getElementById('geminiKey');
 
-    const loadNotes = () => JSON.parse(localStorage.getItem(KEY_NOTES) || '[]');
-    const saveNotes = (arr) => localStorage.setItem(KEY_NOTES, JSON.stringify(arr));
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
 
-    function renderNotes() {
-      const notes = loadNotes();
-      noteList.innerHTML = notes.map((n, i) => `<li>${n} <button type="button" onclick="delNote(${i})">×</button></li>`).join('');
+    const defaultData = () => ({ tasks: [], events: [], materials: [], budget: [] });
+    function loadData() {
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY_DATA) || 'null');
+        if (d && Array.isArray(d.tasks)) return d;
+        const oldNotes = JSON.parse(localStorage.getItem('dia_a_dia_notes_v1') || '[]');
+        const migrated = defaultData();
+        if (Array.isArray(oldNotes)) {
+          migrated.tasks = oldNotes.map((t) => ({ text: String(t), cat: 'EW', prio: 'Prioritat', done: false }));
+        }
+        return migrated;
+      } catch {
+        return defaultData();
+      }
     }
-    window.delNote = (i) => { const n = loadNotes(); n.splice(i, 1); saveNotes(n); renderNotes(); };
+    let state = loadData();
+    const saveData = () => localStorage.setItem(KEY_DATA, JSON.stringify(state));
 
-    document.getElementById('addBtn').addEventListener('click', () => {
-      const v = noteInput.value.trim();
-      if (!v) return;
-      const n = loadNotes(); n.unshift(v); saveNotes(n); noteInput.value = ''; renderNotes();
+    // Pestanyes
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + tab));
+      });
     });
 
+    // Briefing
+    function renderTasks() {
+      const ul = document.getElementById('taskList');
+      if (!state.tasks.length) {
+        ul.innerHTML = '<li class="muted">Sense pendents. Afegeix la primera prioritat.</li>';
+        return;
+      }
+      ul.innerHTML = state.tasks.map((t, i) => `
+        <li class="item">
+          <div class="item-main">
+            <input type="checkbox" data-act="toggle-task" data-i="${i}" ${t.done ? 'checked' : ''} />
+            <div class="item-text ${t.done ? 'done' : ''}">
+              ${esc(t.text)}
+              <span class="badge">${esc(t.cat)}</span>
+              <span class="badge">${esc(t.prio)}</span>
+            </div>
+          </div>
+          <button type="button" class="del" data-act="del-task" data-i="${i}">×</button>
+        </li>`).join('');
+    }
+    document.getElementById('addTaskBtn').addEventListener('click', () => {
+      const input = document.getElementById('taskText');
+      const text = input.value.trim();
+      if (!text) return;
+      state.tasks.unshift({
+        text,
+        cat: document.getElementById('taskCat').value,
+        prio: document.getElementById('taskPrio').value,
+        done: false
+      });
+      input.value = '';
+      saveData();
+      renderTasks();
+    });
+    document.getElementById('clearDoneTasksBtn').addEventListener('click', () => {
+      state.tasks = state.tasks.filter((t) => !t.done);
+      saveData();
+      renderTasks();
+    });
+
+    // Agenda
+    function renderEvents() {
+      const ul = document.getElementById('evList');
+      if (!state.events.length) {
+        ul.innerHTML = '<li class="muted">Sense esdeveniments guardats.</li>';
+        return;
+      }
+      const sorted = state.events.map((e, i) => ({ ...e, i })).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      ul.innerHTML = sorted.map((e) => `
+        <li class="item">
+          <div class="item-text">
+            <strong>${esc(e.title)}</strong>
+            <div class="muted">${esc(e.date)}${e.time ? ' · ' + esc(e.time) : ''}${e.note ? ' — ' + esc(e.note) : ''}</div>
+          </div>
+          <button type="button" class="del" data-act="del-ev" data-i="${e.i}">×</button>
+        </li>`).join('');
+    }
+    document.getElementById('addEvBtn').addEventListener('click', () => {
+      const titleEl = document.getElementById('evTitle');
+      const title = titleEl.value.trim();
+      if (!title) return;
+      state.events.push({
+        date: document.getElementById('evDate').value || new Date().toISOString().slice(0, 10),
+        time: document.getElementById('evTime').value || '',
+        title,
+        note: document.getElementById('evNote').value.trim()
+      });
+      titleEl.value = '';
+      document.getElementById('evNote').value = '';
+      saveData();
+      renderEvents();
+    });
+
+    // Materials
+    function renderMaterials() {
+      const ul = document.getElementById('matList');
+      if (!state.materials.length) {
+        ul.innerHTML = '<li class="muted">La llista de materials és buida.</li>';
+        return;
+      }
+      ul.innerHTML = state.materials.map((m, i) => `
+        <li class="item">
+          <div class="item-main">
+            <input type="checkbox" data-act="toggle-mat" data-i="${i}" ${m.done ? 'checked' : ''} />
+            <div class="item-text ${m.done ? 'done' : ''}">
+              ${esc(m.name)}${m.qty ? ' <span class="muted">(' + esc(m.qty) + ')</span>' : ''}
+              <span class="badge">${esc(m.tag)}</span>
+            </div>
+          </div>
+          <button type="button" class="del" data-act="del-mat" data-i="${i}">×</button>
+        </li>`).join('');
+    }
+    document.getElementById('addMatBtn').addEventListener('click', () => {
+      const nameEl = document.getElementById('matName');
+      const name = nameEl.value.trim();
+      if (!name) return;
+      state.materials.unshift({
+        name,
+        qty: document.getElementById('matQty').value.trim(),
+        tag: document.getElementById('matTag').value,
+        done: false
+      });
+      nameEl.value = '';
+      document.getElementById('matQty').value = '';
+      saveData();
+      renderMaterials();
+    });
+    document.getElementById('clearBoughtBtn').addEventListener('click', () => {
+      state.materials = state.materials.filter((m) => !m.done);
+      saveData();
+      renderMaterials();
+    });
+
+    // Pressupostos
+    const fmtEur = (n) => n.toLocaleString('ca-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    function renderBudget() {
+      const ul = document.getElementById('budList');
+      if (!state.budget.length) {
+        ul.innerHTML = '<li class="muted">Sense partides al pressupost.</li>';
+        document.getElementById('budTotal').textContent = fmtEur(0);
+        return;
+      }
+      let total = 0;
+      ul.innerHTML = state.budget.map((b, i) => {
+        const sub = (Number(b.qty) || 0) * (Number(b.price) || 0);
+        total += sub;
+        return `
+          <li class="item">
+            <div class="item-text">
+              <strong>${esc(b.name)}</strong>
+              <div class="muted">${esc(b.qty)} × ${fmtEur(Number(b.price) || 0)} = <strong>${fmtEur(sub)}</strong></div>
+            </div>
+            <button type="button" class="del" data-act="del-bud" data-i="${i}">×</button>
+          </li>`;
+      }).join('');
+      document.getElementById('budTotal').textContent = fmtEur(total);
+    }
+    document.getElementById('addBudBtn').addEventListener('click', () => {
+      const nameEl = document.getElementById('budName');
+      const name = nameEl.value.trim();
+      const qty = parseFloat(document.getElementById('budQty').value) || 0;
+      const price = parseFloat(document.getElementById('budPrice').value) || 0;
+      if (!name) return;
+      state.budget.push({ name, qty, price });
+      nameEl.value = '';
+      document.getElementById('budQty').value = '1';
+      document.getElementById('budPrice').value = '';
+      saveData();
+      renderBudget();
+    });
+    document.getElementById('clearBudBtn').addEventListener('click', () => {
+      if (!state.budget.length || !confirm('Segur que vols buidar el pressupost?')) return;
+      state.budget = [];
+      saveData();
+      renderBudget();
+    });
+
+    // Delegació d'esdeveniments (més fiable en mòbil)
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const i = Number(btn.dataset.i);
+      const act = btn.dataset.act;
+      if (act === 'del-task') { state.tasks.splice(i, 1); saveData(); renderTasks(); }
+      if (act === 'del-ev') { state.events.splice(i, 1); saveData(); renderEvents(); }
+      if (act === 'del-mat') { state.materials.splice(i, 1); saveData(); renderMaterials(); }
+      if (act === 'del-bud') { state.budget.splice(i, 1); saveData(); renderBudget(); }
+    });
+    document.addEventListener('change', (e) => {
+      const cb = e.target.closest('input[type="checkbox"][data-act]');
+      if (!cb) return;
+      const i = Number(cb.dataset.i);
+      if (cb.dataset.act === 'toggle-task') { state.tasks[i].done = cb.checked; saveData(); renderTasks(); }
+      if (cb.dataset.act === 'toggle-mat') { state.materials[i].done = cb.checked; saveData(); renderMaterials(); }
+    });
+
+    // Exportar / Importar
     document.getElementById('exportBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({ notes: loadNotes() }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'dia-a-dia-backup.json';
       a.click();
     });
-
-    const cfg = JSON.parse(localStorage.getItem(KEY_CFG) || '{}');
-    if (cfg.geminiKey) geminiKey.value = cfg.geminiKey;
-    document.getElementById('saveCfgBtn').addEventListener('click', () => {
-      localStorage.setItem(KEY_CFG, JSON.stringify({ geminiKey: geminiKey.value.trim() }));
-      alert('Configuració desada localment.');
+    const importFile = document.getElementById('importFile');
+    document.getElementById('importBtn').addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (parsed && Array.isArray(parsed.tasks)) {
+            state = parsed;
+            saveData();
+            renderAll();
+            alert('Dades importades.');
+          } else {
+            alert('El fitxer no té el format esperat.');
+          }
+        } catch {
+          alert('Error llegint el JSON.');
+        }
+      };
+      r.readAsText(f);
+      importFile.value = '';
     });
 
-    renderNotes();
+    // Configuració local
+    const geminiKey = document.getElementById('geminiKey');
+    const cfgStatus = document.getElementById('cfgStatus');
+    try {
+      const cfg = JSON.parse(localStorage.getItem(KEY_CFG) || '{}');
+      if (cfg.geminiKey) geminiKey.value = cfg.geminiKey;
+    } catch {}
+    document.getElementById('saveCfgBtn').addEventListener('click', () => {
+      localStorage.setItem(KEY_CFG, JSON.stringify({ geminiKey: geminiKey.value.trim() }));
+      cfgStatus.textContent = 'Desat correctament.';
+      setTimeout(() => { cfgStatus.textContent = ''; }, 2500);
+    });
+
+    function renderAll() {
+      renderTasks();
+      renderEvents();
+      renderMaterials();
+      renderBudget();
+    }
+    renderAll();
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
