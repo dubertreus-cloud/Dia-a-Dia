@@ -1,543 +1,1306 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ca">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Dia a Dia</title>
   <meta name="theme-color" content="#0f766e" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon-192.png" />
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
-      --fg: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
       --primary: #0f766e;
-      --primary-hover: #115e59;
-      --danger: #b91c1c;
+      --primary-hover: #0d625c;
+      --primary-soft: #ccfbf1;
+      --danger: #e11d48;
+      --danger-soft: #ffe4e6;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --sky: #0284c7;
+      --sky-soft: #e0f2fe;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
     }
-    * { box-sizing: border-box; }
+
+    html.dark {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary-soft: rgba(15, 118, 110, 0.25);
+      --danger-soft: rgba(225, 29, 72, 0.2);
+      --warn-soft: rgba(217, 119, 6, 0.2);
+      --sky-soft: rgba(2, 132, 199, 0.2);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
-      color: var(--fg);
-      padding: 16px 14px 40px;
+      color: var(--text);
+      line-height: 1.45;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
     }
-    .wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    h1 { margin: 0; font-size: 1.4rem; }
-    h2 { margin: 0 0 8px; font-size: 1.05rem; }
-    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      background: var(--card-2);
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    .tab-btn {
-      margin: 0;
-      padding: 10px 6px;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .tab-btn.active { background: var(--primary); color: #fff; }
-    .panel { display: none; gap: 14px; }
-    .panel.active { display: grid; }
-    label { display: block; color: var(--muted); font-size: 0.88rem; margin-top: 10px; }
-    input, textarea, select {
+
+    .app {
       width: 100%;
-      margin-top: 6px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--fg);
-      font: inherit;
-    }
-    textarea { min-height: 76px; resize: vertical; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
-    @media (max-width: 560px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .tab-btn { font-size: 0.82rem; padding: 9px 4px; }
-    }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
-    button {
-      background: var(--primary);
-      color: #fff;
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    button:hover { background: var(--primary-hover); }
-    button.sec { background: #334155; }
-    button.del { background: transparent; color: #f87171; border: 1px solid #7f1d1d; padding: 4px 9px; font-size: 0.82rem; }
-    .list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
-    .item {
+      max-width: 520px;
+      min-height: 100vh;
+      background: var(--surface-alt);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0,0,0,0.08);
     }
-    .item-main { display: flex; align-items: flex-start; gap: 10px; min-width: 0; flex: 1; }
-    .item-main input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; flex-shrink: 0; }
-    .item-text { word-break: break-word; }
-    .done { text-decoration: line-through; color: var(--muted); }
-    .badge {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      background: #0f766e33;
-      color: #5eead4;
-      border: 1px solid #0f766e;
-    }
-    .muted { color: var(--muted); font-size: 0.86rem; }
-    .total-box {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 1.05rem;
-      font-weight: 700;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .brand-title { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-date { font-size: 11px; color: var(--text-muted); text-transform: capitalize; }
+    .header-actions { display: flex; gap: 4px; }
+
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      border: none; background: transparent; color: var(--text);
+      font-size: 19px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:hover { background: var(--surface-alt); }
+
+    main {
+      flex: 1;
+      padding: 14px 14px 124px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
     .hidden { display: none !important; }
-    details summary { cursor: pointer; font-weight: 600; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-pad { padding: 14px; }
+    .card-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .b-prior { border-left: 4px solid var(--danger); }
+    .b-avui { border-left: 4px solid var(--primary); }
+    .b-bloq { border-left: 4px solid var(--warn); }
+
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px; border-radius: 99px;
+      font-size: 10px; font-weight: 700;
+    }
+    .badge-count { background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border); }
+    .badge-gcal { background: var(--sky-soft); color: var(--sky); }
+
+    .list-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-item input[type="checkbox"] {
+      width: 20px; height: 20px; margin-top: 2px;
+      accent-color: var(--primary); cursor: pointer; flex-shrink: 0;
+    }
+    .item-body { flex: 1; min-width: 0; }
+    .item-title { font-size: 14px; font-weight: 500; word-break: break-word; }
+    .item-done { text-decoration: line-through; opacity: 0.5; }
+    .item-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; align-items: center; font-size: 11px; color: var(--text-muted); }
+    .item-actions { display: flex; gap: 2px; flex-shrink: 0; }
+    .item-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .btn {
+      min-height: 40px; padding: 0 14px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sky { background: var(--sky-soft); border-color: transparent; color: var(--sky); }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-sm { min-height: 30px; padding: 0 10px; font-size: 11px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+    .toolbar-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    label.field-label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+    input[type="text"], input[type="url"], input[type="password"], input[type="number"],
+    input[type="date"], input[type="time"], input[type="search"], select, textarea {
+      width: 100%; min-height: 40px; padding: 8px 11px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text);
+      font-size: 14px; font-family: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+
+    .empty { padding: 24px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+    .fab-wrap {
+      position: fixed; bottom: 74px; right: 16px; z-index: 25;
+      display: flex; gap: 8px; align-items: center;
+    }
+    @media (min-width: 540px) {
+      .fab-wrap { right: calc(50% - 244px); }
+    }
+    .fab {
+      height: 50px; padding: 0 16px; border-radius: 16px;
+      background: var(--primary); color: #fff; border: none;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.35);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .fab-audio {
+      background: var(--sky);
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
+    }
+    .fab-audio.recording {
+      background: var(--danger);
+      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.45);
+    }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 520px; z-index: 30;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; height: 62px;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 10px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn span.nav-ico { font-size: 18px; padding: 2px 10px; border-radius: 99px; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn.active span.nav-ico { background: var(--primary-soft); }
+
+    .overlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal {
+      width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border-radius: 18px;
+      padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { font-size: 16px; font-weight: 700; }
+
+    .settings-screen {
+      position: fixed; inset: 0; z-index: 45;
+      background: var(--bg); display: flex; justify-content: center;
+    }
+    .settings-inner {
+      width: 100%; max-width: 520px; height: 100%;
+      background: var(--surface-alt); display: flex; flex-direction: column;
+    }
+    .settings-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .toast {
+      position: fixed; bottom: 136px; left: 50%; transform: translateX(-50%);
+      z-index: 80; background: #0f172a; color: #fff;
+      padding: 9px 16px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3); max-width: 90%; text-align: center;
+    }
+
+    .status-box { padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+    .status-ok { background: var(--primary-soft); color: var(--primary); }
+    .status-err { background: var(--danger-soft); color: var(--danger); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card header">
-      <div>
-        <h1>Dia a Dia</h1>
-        <p class="sub">Briefing, agenda, materials i pressupostos en local.</p>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">✅</div>
+        <div>
+          <div class="brand-title" id="header-title">Dia a Dia</div>
+          <div class="brand-date" id="header-date"></div>
+        </div>
       </div>
-      <div class="row" style="margin-top:0;">
-        <button id="exportBtn" type="button" class="sec">Exportar JSON</button>
-        <button id="importBtn" type="button" class="sec">Importar</button>
-        <input id="importFile" type="file" accept=".json,application/json" class="hidden" />
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-theme" title="Tema clar/fosc">🌙</button>
+        <button class="icon-btn" id="btn-settings" title="Configuració">⚙️</button>
       </div>
+    </header>
+
+    <main>
+      <section id="tab-briefing" class="stack">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button class="btn btn-sm" id="btn-copy-briefing">📋 Copiar</button>
+            <button class="btn btn-sm" id="btn-archive-done">🗄️ Arxivar fetes</button>
+          </div>
+        </div>
+        <div class="card b-prior">
+          <div class="card-head"><span>🔴 Prioritats</span><span class="badge badge-count" id="count-prioritats">0</span></div>
+          <div id="list-prioritats"></div>
+        </div>
+        <div class="card b-avui">
+          <div class="card-head"><span>🟢 Per avui</span><span class="badge badge-count" id="count-avui">0</span></div>
+          <div id="list-avui"></div>
+        </div>
+        <div class="card b-bloq">
+          <div class="card-head"><span>🟡 Bloquejos</span><span class="badge badge-count" id="count-bloquejos">0</span></div>
+          <div id="list-bloquejos"></div>
+        </div>
+      </section>
+
+      <section id="tab-agenda" class="stack hidden">
+        <div class="toolbar">
+          <button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ Recordatori</button>
+          <div class="toolbar-group">
+            <button class="btn btn-sky btn-sm" id="btn-sync-gcal">🔄 Sincronitzar GCal</button>
+            <button class="btn btn-sm" id="btn-export-ics">⬇️ .ics</button>
+          </div>
+        </div>
+        <div id="gcal-banner" class="card card-pad hidden">
+          <div class="row-between">
+            <span style="font-size:12px;color:var(--text-muted)">Google Calendar no configurat.</span>
+            <button class="btn btn-sm btn-primary" onclick="openSettings()">Configurar</button>
+          </div>
+        </div>
+        <div id="agenda-container" class="stack"></div>
+      </section>
+
+      <section id="tab-materials" class="stack hidden">
+        <div class="toolbar">
+          <button class="btn btn-sm" id="btn-copy-materials">📋 Copiar llista</button>
+          <button class="btn btn-sm" id="btn-clear-bought">🧹 Treure comprats</button>
+        </div>
+        <form id="form-material" class="card card-pad stack">
+          <input type="text" id="mat-desc" required placeholder="Material (ex.: Cargols inox M6)" />
+          <div class="grid-2">
+            <input type="text" id="mat-qty" placeholder="Quantitat (opc.)" />
+            <select id="mat-cat">
+              <option value="Ferreteria">Ferreteria</option>
+              <option value="Elèctric">Elèctric</option>
+              <option value="Fusteria">Fusteria</option>
+              <option value="Taller">Taller</option>
+              <option value="Casa">Casa</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">+ Afegir material</button>
+        </form>
+        <div id="materials-container" class="stack"></div>
+      </section>
+
+      <section id="tab-pressupost" class="stack hidden">
+        <div class="toolbar">
+          <button class="btn btn-sm" id="btn-copy-budget">📋 Copiar</button>
+          <button class="btn btn-sm" id="btn-clear-budget">🗑️ Buidar</button>
+        </div>
+        <div class="card card-pad">
+          <label class="field-label">Títol / Client</label>
+          <input type="text" id="budget-title" placeholder="Ex.: Reparació porta taller" />
+        </div>
+        <div id="budget-lines" class="stack"></div>
+        <button class="btn btn-block" id="btn-add-line">+ Afegir línia</button>
+        <div class="card card-pad stack">
+          <div class="row-between">
+            <span style="font-size:12px;font-weight:700;color:var(--text-muted)">IVA</span>
+            <select id="budget-iva" style="width:auto;min-height:34px">
+              <option value="0">Exclòs (0%)</option>
+              <option value="4">4%</option>
+              <option value="10">10%</option>
+              <option value="21" selected>21%</option>
+            </select>
+          </div>
+          <div class="row-between" style="font-size:13px;color:var(--text-muted)">
+            <span>Base imposable</span><strong id="budget-subtotal">0,00 €</strong>
+          </div>
+          <div class="row-between" style="font-size:13px;color:var(--text-muted)">
+            <span>IVA</span><strong id="budget-iva-amt">0,00 €</strong>
+          </div>
+          <div class="row-between" style="font-size:17px;font-weight:800;border-top:1px solid var(--border);padding-top:8px">
+            <span>Total</span><span id="budget-total" style="color:var(--primary)">0,00 €</span>
+          </div>
+          <button class="btn btn-primary btn-block" id="btn-save-budget">💾 Desar a l'Historial</button>
+        </div>
+      </section>
+
+      <section id="tab-historial" class="stack hidden">
+        <input type="search" id="history-search" placeholder="Cercar a l'historial..." />
+        <div id="history-container" class="stack"></div>
+      </section>
+    </main>
+
+    <div class="fab-wrap">
+      <button class="fab fab-audio" id="btn-fab-audio" type="button">🎙️ Àudio IA</button>
+      <button class="fab" type="button" onclick="openTaskModal()">+ Nova tasca</button>
     </div>
 
-    <nav class="tabs" aria-label="Seccions principals">
-      <button type="button" class="tab-btn active" data-tab="briefing">Briefing</button>
-      <button type="button" class="tab-btn" data-tab="agenda">Agenda</button>
-      <button type="button" class="tab-btn" data-tab="materials">Materials</button>
-      <button type="button" class="tab-btn" data-tab="pressupostos">Pressupostos</button>
-    </nav>
+    <nav class="bottom-nav" id="bottom-nav"></nav>
+  </div>
 
-    <!-- BRIEFING -->
-    <section id="panel-briefing" class="panel active">
-      <div class="card">
-        <h2>Nova prioritat o pendent</h2>
-        <label>Descripció
-          <input id="taskText" placeholder="Ex: Revisar quadre elèctric, confirmar cita..." />
-        </label>
-        <div class="grid-2">
-          <label>Categoria
-            <select id="taskCat">
-              <option value="EW">EW</option>
-              <option value="Taller">Taller</option>
-              <option value="Casa">Casa</option>
-              <option value="Correu">Correu</option>
-            </select>
-          </label>
-          <label>Estat / Prioritat
-            <select id="taskPrio">
-              <option value="Prioritat">Prioritat</option>
-              <option value="Avui">Per avui</option>
-              <option value="Bloqueig">Bloqueig</option>
-            </select>
-          </label>
-        </div>
-        <div class="row">
-          <button id="addTaskBtn" type="button">Afegir al briefing</button>
-          <button id="clearDoneTasksBtn" type="button" class="sec">Netejar fetes</button>
-        </div>
-        <ul id="taskList" class="list"></ul>
+  <!-- MODAL: AFEGIR / EDITAR TASCA -->
+  <div class="overlay hidden" id="task-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="task-modal-title">Nova tasca</div>
+        <button class="icon-btn" onclick="closeTaskModal()">✖</button>
       </div>
-    </section>
-
-    <!-- AGENDA -->
-    <section id="panel-agenda" class="panel">
-      <div class="card">
-        <h2>Nou esdeveniment</h2>
-        <div class="grid-2">
-          <label>Data
-            <input id="evDate" type="date" />
-          </label>
-          <label>Hora
-            <input id="evTime" type="time" />
-          </label>
-        </div>
-        <label>Títol
-          <input id="evTitle" placeholder="Ex: Reunió manteniment, entrega encàrrec..." />
-        </label>
-        <label>Notes
-          <input id="evNote" placeholder="Lloc, persona de contacte o recordatori..." />
-        </label>
-        <div class="row">
-          <button id="addEvBtn" type="button">Afegir a l'agenda</button>
-        </div>
-        <ul id="evList" class="list"></ul>
+      <input type="hidden" id="t-id" />
+      <div>
+        <label class="field-label">Descripció</label>
+        <textarea id="t-text" placeholder="Escriu la tasca o prem el micròfon..."></textarea>
+        <button type="button" class="btn btn-sm" id="btn-mic" style="margin-top:6px">🎤 Dictar amb veu</button>
       </div>
-    </section>
-
-    <!-- MATERIALS -->
-    <section id="panel-materials" class="panel">
-      <div class="card">
-        <h2>Llista de materials</h2>
-        <label>Material o eina
-          <input id="matName" placeholder="Ex: Cable 2,5 mm, cargols M6, filament PETG..." />
-        </label>
-        <div class="grid-2">
-          <label>Quantitat
-            <input id="matQty" placeholder="Ex: 2 u. / 5 m" />
-          </label>
-          <label>On / Projecte
-            <select id="matTag">
-              <option value="EW">EW</option>
-              <option value="Taller">Taller</option>
-              <option value="Casa">Casa</option>
-            </select>
-          </label>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Bloc</label>
+          <select id="t-bucket">
+            <option value="prioritats">Prioritats</option>
+            <option value="avui" selected>Per avui</option>
+            <option value="bloquejos">Bloquejos</option>
+          </select>
         </div>
-        <div class="row">
-          <button id="addMatBtn" type="button">Afegir material</button>
-          <button id="clearBoughtBtn" type="button" class="sec">Treure comprats</button>
-        </div>
-        <ul id="matList" class="list"></ul>
-      </div>
-    </section>
-
-    <!-- PRESSUPOSTOS -->
-    <section id="panel-pressupostos" class="panel">
-      <div class="card">
-        <h2>Partida de pressupost</h2>
-        <div class="grid-3">
-          <label>Concepte
-            <input id="budName" placeholder="Ex: Quadre elèctric, fusta..." />
-          </label>
-          <label>Quantitat
-            <input id="budQty" type="number" step="any" min="0" value="1" />
-          </label>
-          <label>Preu unit. (€)
-            <input id="budPrice" type="number" step="any" min="0" placeholder="0.00" />
-          </label>
-        </div>
-        <div class="row">
-          <button id="addBudBtn" type="button">Afegir partida</button>
-          <button id="clearBudBtn" type="button" class="sec">Buidar pressupost</button>
-        </div>
-        <ul id="budList" class="list"></ul>
-        <div class="total-box">
-          <span>Total estimat (sense IVA)</span>
-          <span id="budTotal">0,00 €</span>
+        <div>
+          <label class="field-label">Etiqueta</label>
+          <select id="t-tag"></select>
         </div>
       </div>
-    </section>
-
-    <!-- CONFIGURACIÓ -->
-    <div class="card">
-      <details>
-        <summary>Configuració local</summary>
-        <label>Clau API de Gemini (es desa només en aquest navegador)
-          <input id="geminiKey" type="password" placeholder="AIza..." />
-        </label>
-        <div class="row">
-          <button id="saveCfgBtn" type="button">Desar configuració</button>
-          <span id="cfgStatus" class="muted"></span>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Data (opc.)</label>
+          <input type="date" id="t-date" />
         </div>
-      </details>
+        <div>
+          <label class="field-label">Hora (opc.)</label>
+          <input type="time" id="t-time" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Avís (minuts abans)</label>
+          <select id="t-reminder">
+            <option value="0">0 (Al moment)</option>
+            <option value="15" selected>15 min</option>
+            <option value="30">30 min</option>
+            <option value="60">1 hora</option>
+            <option value="1440">1 dia</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Durada (min)</label>
+          <input type="number" id="t-duration" value="60" min="5" step="5" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label">Nota / ubicació (opc.)</label>
+        <input type="text" id="t-note" placeholder="Detalls extres..." />
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer" id="t-gcal-row">
+        <input type="checkbox" id="t-send-gcal" style="width:18px;height:18px;accent-color:var(--primary)" />
+        Enviar / Actualitzar a Google Calendar
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+        <button class="btn" onclick="closeTaskModal()">Cancel·lar</button>
+        <button class="btn btn-primary" id="btn-save-task">Desar</button>
+      </div>
     </div>
   </div>
 
+  <!-- FULLSCREEN SETTINGS -->
+  <div class="settings-screen hidden" id="settings-screen">
+    <div class="settings-inner">
+      <header>
+        <div class="brand">
+          <button class="icon-btn" onclick="closeSettings()">⬅️</button>
+          <div class="brand-title">Configuració</div>
+        </div>
+      </header>
+      <div class="settings-body">
+        <div class="card card-pad stack">
+          <strong>🤖 Gemini (Àudio → Feines)</strong>
+          <div>
+            <label class="field-label">Gemini API Key</label>
+            <input type="password" id="cfg-gemini-key" placeholder="AIza..." />
+          </div>
+          <div>
+            <label class="field-label">Model</label>
+            <select id="cfg-gemini-model">
+              <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card card-pad stack">
+          <div class="row-between">
+            <strong>📅 Google Calendar (Apps Script)</strong>
+            <span class="badge badge-count" id="cfg-gcal-status">No configurat</span>
+          </div>
+          <div>
+            <label class="field-label">URL Aplicació Web (/exec)</label>
+            <input type="url" id="cfg-gcal-url" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div>
+            <label class="field-label">CLAU_SECRETA</label>
+            <input type="password" id="cfg-gcal-key" placeholder="La teva clau..." />
+          </div>
+          <div id="cfg-test-msg" class="status-box hidden"></div>
+          <div class="grid-2">
+            <button class="btn btn-sky" id="btn-test-gcal">🔌 Provar connexió</button>
+            <button class="btn" id="btn-cfg-sync">🔄 Sincronitzar</button>
+          </div>
+        </div>
+
+        <div class="card card-pad stack">
+          <strong>🎨 Aparença i Generals</strong>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Tema</label>
+              <select id="cfg-theme">
+                <option value="light">Clar</option>
+                <option value="dark">Fosc</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Moneda</label>
+              <select id="cfg-currency">
+                <option value="€">€ (Euro)</option>
+                <option value="$">$ (Dòlar)</option>
+                <option value="£">£ (Lliura)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">IVA per defecte (%)</label>
+            <select id="cfg-iva">
+              <option value="0">0% (Exclòs)</option>
+              <option value="4">4%</option>
+              <option value="10">10%</option>
+              <option value="21">21%</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card card-pad stack">
+          <strong>🧭 Pestanyes (ordre i visibilitat)</strong>
+          <div id="cfg-tabs-list" class="stack"></div>
+        </div>
+
+        <div class="card card-pad stack">
+          <strong>🏷️ Etiquetes</strong>
+          <form id="form-add-tag" style="display:flex;gap:6px">
+            <input type="text" id="new-tag-name" placeholder="Nova etiqueta..." required />
+            <input type="color" id="new-tag-color" value="#0284c7" style="width:46px;height:40px;padding:2px;border-radius:8px;border:1px solid var(--border);background:none" />
+            <button type="submit" class="btn btn-primary">+</button>
+          </form>
+          <div id="cfg-tags-list" class="stack"></div>
+        </div>
+
+        <div class="card card-pad stack">
+          <strong>💾 Còpia de seguretat (JSON)</strong>
+          <button class="btn btn-primary" id="btn-export-json">⬇️ Exportar dades (.json)</button>
+          <label class="btn" style="cursor:pointer">
+            ⬆️ Importar dades (.json)
+            <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
   <script>
-    const KEY_DATA = 'dia_a_dia_data_v2';
-    const KEY_CFG = 'dia_a_dia_cfg_v1';
+    const LS_KEY = 'dia_a_dia_simple_v1';
+    const TAB_META = {
+      briefing: { ico: '📋', label: 'Briefing' },
+      agenda: { ico: '📅', label: 'Agenda' },
+      materials: { ico: '🛒', label: 'Materials' },
+      pressupost: { ico: '💶', label: 'Pressupost' },
+      historial: { ico: '🕘', label: 'Historial' }
+    };
 
-    const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
+    const defaultState = () => ({
+      settings: {
+        theme: 'light',
+        currency: '€',
+        defaultIva: 21,
+        geminiKey: '',
+        geminiModel: 'gemini-2.5-flash',
+        gcalUrl: '',
+        gcalKey: '',
+        tabs: [
+          { id: 'briefing', label: 'Briefing', visible: true },
+          { id: 'agenda', label: 'Agenda', visible: true },
+          { id: 'materials', label: 'Materials', visible: true },
+          { id: 'pressupost', label: 'Pressupost', visible: true },
+          { id: 'historial', label: 'Historial', visible: true }
+        ],
+        tags: [
+          { id: 't1', name: 'EW', color: '#0284c7' },
+          { id: 't2', name: 'Taller', color: '#d97706' },
+          { id: 't3', name: 'Personal', color: '#4f46e5' },
+          { id: 't4', name: 'Casa', color: '#059669' },
+          { id: 't5', name: 'General', color: '#475569' }
+        ]
+      },
+      tasks: [],
+      materials: [],
+      budget: { title: '', iva: 21, lines: [] },
+      history: []
+    });
 
-    const defaultData = () => ({ tasks: [], events: [], materials: [], budget: [] });
-    function loadData() {
+    let state = defaultState();
+    let gcalEvents = [];
+    let activeTab = 'briefing';
+    let toastTimer = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordingStream = null;
+
+    const uid = () => 'id_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    function loadState() {
       try {
-        const d = JSON.parse(localStorage.getItem(KEY_DATA) || 'null');
-        if (d && Array.isArray(d.tasks)) return d;
-        const oldNotes = JSON.parse(localStorage.getItem('dia_a_dia_notes_v1') || '[]');
-        const migrated = defaultData();
-        if (Array.isArray(oldNotes)) {
-          migrated.tasks = oldNotes.map((t) => ({ text: String(t), cat: 'EW', prio: 'Prioritat', done: false }));
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = defaultState();
+          state = {
+            ...def,
+            ...parsed,
+            settings: { ...def.settings, ...(parsed.settings || {}) },
+            budget: { ...def.budget, ...(parsed.budget || {}) }
+          };
         }
-        return migrated;
-      } catch {
-        return defaultData();
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+      renderAll();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast('Copiat al porta-retalls'); }
+      catch (e) { toast('No s\'ha pogut copiar'); }
+      document.body.removeChild(ta);
+    }
+
+    function fmtMoney(n) {
+      const sym = state.settings.currency || '€';
+      return Number(n || 0).toLocaleString('ca-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + sym;
+    }
+
+    function tagBadge(tagName) {
+      const found = state.settings.tags.find(t => t.name === tagName);
+      const color = found ? found.color : '#475569';
+      return `<span class="badge" style="background:${color}22;color:${color};border:1px solid ${color}55">[${esc(tagName)}]</span>`;
+    }
+
+    function isGcalOk() {
+      return !!(state.settings.gcalUrl && state.settings.gcalUrl.startsWith('http') && state.settings.gcalKey);
+    }
+
+    async function gcalGet(action, extra = '') {
+      const url = `${state.settings.gcalUrl.trim()}?key=${encodeURIComponent(state.settings.gcalKey.trim())}&action=${action}${extra}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    async function gcalPost(payload) {
+      const res = await fetch(state.settings.gcalUrl.trim(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ key: state.settings.gcalKey.trim(), ...payload })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    async function syncGcal() {
+      if (!isGcalOk()) { toast('Configura Google Calendar a ⚙️ Configuració'); return; }
+      try {
+        const data = await gcalGet('list', '&days=30');
+        if (!data.ok) throw new Error(data.error || 'Error');
+        gcalEvents = Array.isArray(data.events) ? data.events : [];
+        toast(`Sincronitzats ${gcalEvents.length} esdeveniments`);
+        renderAll();
+      } catch (err) {
+        toast('Error GCal: ' + err.message);
       }
     }
-    let state = loadData();
-    const saveData = () => localStorage.setItem(KEY_DATA, JSON.stringify(state));
 
-    // Pestanyes
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
-        document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + tab));
+    async function pushTaskGcal(task) {
+      if (!isGcalOk() || !task.dueDate) return;
+      try {
+        const data = await gcalPost({
+          action: task.gcalEventId ? 'update' : 'create',
+          eventId: task.gcalEventId || undefined,
+          title: `[${task.tag}] ${task.text}`,
+          date: task.dueDate,
+          time: task.dueTime || '',
+          durationMin: Number(task.durationMin) || 60,
+          description: task.note || 'Creat des de Dia a Dia',
+          reminderMin: Number(task.reminderMin ?? 15)
+        });
+        if (!data.ok) throw new Error(data.error || 'Error');
+        if (data.eventId) task.gcalEventId = data.eventId;
+        toast('Enviat a Google Calendar');
+      } catch (err) {
+        toast('Error enviant a GCal: ' + err.message);
+      }
+    }
+
+    async function deleteTaskGcal(task) {
+      if (!isGcalOk() || !task.gcalEventId) return;
+      try {
+        await gcalPost({ action: 'delete', eventId: task.gcalEventId });
+      } catch (e) {}
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result).split(',')[1]);
+        r.onerror = reject;
+        r.readAsDataURL(blob);
       });
-    });
+    }
 
-    // Briefing
-    function renderTasks() {
-      const ul = document.getElementById('taskList');
-      if (!state.tasks.length) {
-        ul.innerHTML = '<li class="muted">Sense pendents. Afegeix la primera prioritat.</li>';
+    function setRecordingUi(active) {
+      const btn = document.getElementById('btn-fab-audio');
+      btn.classList.toggle('recording', active);
+      btn.textContent = active ? '⏹️ Enviar àudio' : '🎙️ Àudio IA';
+    }
+
+    async function toggleAudioAI() {
+      const apiKey = (state.settings.geminiKey || '').trim();
+      if (!apiKey) {
+        toast('Afegeix la Gemini API Key a ⚙️ Configuració');
+        openSettings();
         return;
       }
-      ul.innerHTML = state.tasks.map((t, i) => `
-        <li class="item">
-          <div class="item-main">
-            <input type="checkbox" data-act="toggle-task" data-i="${i}" ${t.done ? 'checked' : ''} />
-            <div class="item-text ${t.done ? 'done' : ''}">
-              ${esc(t.text)}
-              <span class="badge">${esc(t.cat)}</span>
-              <span class="badge">${esc(t.prio)}</span>
-            </div>
-          </div>
-          <button type="button" class="del" data-act="del-task" data-i="${i}">×</button>
-        </li>`).join('');
-    }
-    document.getElementById('addTaskBtn').addEventListener('click', () => {
-      const input = document.getElementById('taskText');
-      const text = input.value.trim();
-      if (!text) return;
-      state.tasks.unshift({
-        text,
-        cat: document.getElementById('taskCat').value,
-        prio: document.getElementById('taskPrio').value,
-        done: false
-      });
-      input.value = '';
-      saveData();
-      renderTasks();
-    });
-    document.getElementById('clearDoneTasksBtn').addEventListener('click', () => {
-      state.tasks = state.tasks.filter((t) => !t.done);
-      saveData();
-      renderTasks();
-    });
 
-    // Agenda
-    function renderEvents() {
-      const ul = document.getElementById('evList');
-      if (!state.events.length) {
-        ul.innerHTML = '<li class="muted">Sense esdeveniments guardats.</li>';
-        return;
-      }
-      const sorted = state.events.map((e, i) => ({ ...e, i })).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-      ul.innerHTML = sorted.map((e) => `
-        <li class="item">
-          <div class="item-text">
-            <strong>${esc(e.title)}</strong>
-            <div class="muted">${esc(e.date)}${e.time ? ' · ' + esc(e.time) : ''}${e.note ? ' — ' + esc(e.note) : ''}</div>
-          </div>
-          <button type="button" class="del" data-act="del-ev" data-i="${e.i}">×</button>
-        </li>`).join('');
-    }
-    document.getElementById('addEvBtn').addEventListener('click', () => {
-      const titleEl = document.getElementById('evTitle');
-      const title = titleEl.value.trim();
-      if (!title) return;
-      state.events.push({
-        date: document.getElementById('evDate').value || new Date().toISOString().slice(0, 10),
-        time: document.getElementById('evTime').value || '',
-        title,
-        note: document.getElementById('evNote').value.trim()
-      });
-      titleEl.value = '';
-      document.getElementById('evNote').value = '';
-      saveData();
-      renderEvents();
-    });
-
-    // Materials
-    function renderMaterials() {
-      const ul = document.getElementById('matList');
-      if (!state.materials.length) {
-        ul.innerHTML = '<li class="muted">La llista de materials és buida.</li>';
-        return;
-      }
-      ul.innerHTML = state.materials.map((m, i) => `
-        <li class="item">
-          <div class="item-main">
-            <input type="checkbox" data-act="toggle-mat" data-i="${i}" ${m.done ? 'checked' : ''} />
-            <div class="item-text ${m.done ? 'done' : ''}">
-              ${esc(m.name)}${m.qty ? ' <span class="muted">(' + esc(m.qty) + ')</span>' : ''}
-              <span class="badge">${esc(m.tag)}</span>
-            </div>
-          </div>
-          <button type="button" class="del" data-act="del-mat" data-i="${i}">×</button>
-        </li>`).join('');
-    }
-    document.getElementById('addMatBtn').addEventListener('click', () => {
-      const nameEl = document.getElementById('matName');
-      const name = nameEl.value.trim();
-      if (!name) return;
-      state.materials.unshift({
-        name,
-        qty: document.getElementById('matQty').value.trim(),
-        tag: document.getElementById('matTag').value,
-        done: false
-      });
-      nameEl.value = '';
-      document.getElementById('matQty').value = '';
-      saveData();
-      renderMaterials();
-    });
-    document.getElementById('clearBoughtBtn').addEventListener('click', () => {
-      state.materials = state.materials.filter((m) => !m.done);
-      saveData();
-      renderMaterials();
-    });
-
-    // Pressupostos
-    const fmtEur = (n) => n.toLocaleString('ca-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-    function renderBudget() {
-      const ul = document.getElementById('budList');
-      if (!state.budget.length) {
-        ul.innerHTML = '<li class="muted">Sense partides al pressupost.</li>';
-        document.getElementById('budTotal').textContent = fmtEur(0);
-        return;
-      }
-      let total = 0;
-      ul.innerHTML = state.budget.map((b, i) => {
-        const sub = (Number(b.qty) || 0) * (Number(b.price) || 0);
-        total += sub;
-        return `
-          <li class="item">
-            <div class="item-text">
-              <strong>${esc(b.name)}</strong>
-              <div class="muted">${esc(b.qty)} × ${fmtEur(Number(b.price) || 0)} = <strong>${fmtEur(sub)}</strong></div>
-            </div>
-            <button type="button" class="del" data-act="del-bud" data-i="${i}">×</button>
-          </li>`;
-      }).join('');
-      document.getElementById('budTotal').textContent = fmtEur(total);
-    }
-    document.getElementById('addBudBtn').addEventListener('click', () => {
-      const nameEl = document.getElementById('budName');
-      const name = nameEl.value.trim();
-      const qty = parseFloat(document.getElementById('budQty').value) || 0;
-      const price = parseFloat(document.getElementById('budPrice').value) || 0;
-      if (!name) return;
-      state.budget.push({ name, qty, price });
-      nameEl.value = '';
-      document.getElementById('budQty').value = '1';
-      document.getElementById('budPrice').value = '';
-      saveData();
-      renderBudget();
-    });
-    document.getElementById('clearBudBtn').addEventListener('click', () => {
-      if (!state.budget.length || !confirm('Segur que vols buidar el pressupost?')) return;
-      state.budget = [];
-      saveData();
-      renderBudget();
-    });
-
-    // Delegació d'esdeveniments (més fiable en mòbil)
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-act]');
-      if (!btn) return;
-      const i = Number(btn.dataset.i);
-      const act = btn.dataset.act;
-      if (act === 'del-task') { state.tasks.splice(i, 1); saveData(); renderTasks(); }
-      if (act === 'del-ev') { state.events.splice(i, 1); saveData(); renderEvents(); }
-      if (act === 'del-mat') { state.materials.splice(i, 1); saveData(); renderMaterials(); }
-      if (act === 'del-bud') { state.budget.splice(i, 1); saveData(); renderBudget(); }
-    });
-    document.addEventListener('change', (e) => {
-      const cb = e.target.closest('input[type="checkbox"][data-act]');
-      if (!cb) return;
-      const i = Number(cb.dataset.i);
-      if (cb.dataset.act === 'toggle-task') { state.tasks[i].done = cb.checked; saveData(); renderTasks(); }
-      if (cb.dataset.act === 'toggle-mat') { state.materials[i].done = cb.checked; saveData(); renderMaterials(); }
-    });
-
-    // Exportar / Importar
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'dia-a-dia-backup.json';
-      a.click();
-    });
-    const importFile = document.getElementById('importFile');
-    document.getElementById('importBtn').addEventListener('click', () => importFile.click());
-    importFile.addEventListener('change', (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
+      if (!mediaRecorder || mediaRecorder.state === 'inactive') {
         try {
-          const parsed = JSON.parse(r.result);
-          if (parsed && Array.isArray(parsed.tasks)) {
-            state = parsed;
-            saveData();
-            renderAll();
-            alert('Dades importades.');
-          } else {
-            alert('El fitxer no té el format esperat.');
-          }
-        } catch {
-          alert('Error llegint el JSON.');
+          recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(recordingStream);
+          mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size) audioChunks.push(e.data); };
+          mediaRecorder.onstop = async () => {
+            if (recordingStream) {
+              recordingStream.getTracks().forEach(t => t.stop());
+              recordingStream = null;
+            }
+            setRecordingUi(false);
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            await parseAudioWithGemini(blob, apiKey);
+          };
+          mediaRecorder.start();
+          setRecordingUi(true);
+          toast('Gravant... parla i torna a prémer per enviar');
+        } catch (err) {
+          setRecordingUi(false);
+          toast('No s\'ha pogut accedir al micròfon');
         }
-      };
-      r.readAsText(f);
-      importFile.value = '';
-    });
+        return;
+      }
 
-    // Configuració local
-    const geminiKey = document.getElementById('geminiKey');
-    const cfgStatus = document.getElementById('cfgStatus');
-    try {
-      const cfg = JSON.parse(localStorage.getItem(KEY_CFG) || '{}');
-      if (cfg.geminiKey) geminiKey.value = cfg.geminiKey;
-    } catch {}
-    document.getElementById('saveCfgBtn').addEventListener('click', () => {
-      localStorage.setItem(KEY_CFG, JSON.stringify({ geminiKey: geminiKey.value.trim() }));
-      cfgStatus.textContent = 'Desat correctament.';
-      setTimeout(() => { cfgStatus.textContent = ''; }, 2500);
-    });
+      toast('Processant àudio amb Gemini...');
+      mediaRecorder.stop();
+    }
+
+    async function parseAudioWithGemini(blob, apiKey) {
+      try {
+        const model = state.settings.geminiModel || 'gemini-2.5-flash';
+        const base64Audio = await blobToBase64(blob);
+        const today = new Date().toISOString().slice(0, 10);
+        const tags = state.settings.tags.map(t => t.name).join(', ');
+
+        const prompt = `Ets un assistent en català per a manteniment, taller i vida diària. Avui és ${today}.
+Etiquetes disponibles: ${tags}.
+Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
+{
+  "budgetTitle": string,
+  "tasks": [{ "text": string, "bucket": "prioritats"|"avui"|"bloquejos", "tag": string, "dueDate": "YYYY-MM-DD"|"", "dueTime": "HH:MM"|"", "durationMin": number, "note": string }],
+  "materials": [{ "desc": string, "qty": string, "cat": "Ferreteria"|"Elèctric"|"Fusteria"|"Taller"|"Casa" }],
+  "budgetLines": [{ "concept": string, "qty": number, "price": number|null }]
+}`;
+
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inlineData: { mimeType: (blob.type || 'audio/webm').split(';')[0], data: base64Audio } }
+                ]
+              }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          }
+        );
+
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(rawText);
+
+        let addedTasks = 0;
+        for (const t of (Array.isArray(parsed.tasks) ? parsed.tasks : [])) {
+          if (!t || !t.text) continue;
+          const task = {
+            id: uid(),
+            text: String(t.text).trim(),
+            bucket: ['prioritats','avui','bloquejos'].includes(t.bucket) ? t.bucket : 'avui',
+            tag: state.settings.tags.some(x => x.name === t.tag) ? t.tag : (state.settings.tags[0]?.name || 'EW'),
+            dueDate: /^\d{4}-\d{2}-\d{2}$/.test(t.dueDate || '') ? t.dueDate : '',
+            dueTime: /^\d{2}:\d{2}$/.test(t.dueTime || '') ? t.dueTime : '',
+            durationMin: Number(t.durationMin) || 60,
+            reminderMin: 15,
+            note: String(t.note || '').trim(),
+            gcalEventId: '',
+            done: false
+          };
+          state.tasks.unshift(task);
+          addedTasks++;
+          if (task.dueDate && isGcalOk()) await pushTaskGcal(task);
+        }
+
+        for (const m of (Array.isArray(parsed.materials) ? parsed.materials : [])) {
+          if (!m || !m.desc) continue;
+          state.materials.unshift({
+            id: uid(),
+            desc: String(m.desc).trim(),
+            qty: String(m.qty || 'Per definir').trim(),
+            cat: ['Ferreteria','Elèctric','Fusteria','Taller','Casa'].includes(m.cat) ? m.cat : 'Taller',
+            done: false
+          });
+        }
+
+        for (const b of (Array.isArray(parsed.budgetLines) ? parsed.budgetLines : [])) {
+          if (!b || !b.concept) continue;
+          state.budget.lines.push({
+            id: uid(),
+            concept: String(b.concept).trim(),
+            qty: Number(b.qty) || 1,
+            price: b.price === null || b.price === undefined ? null : Number(b.price)
+          });
+        }
+        if (parsed.budgetTitle && !state.budget.title) {
+          state.budget.title = String(parsed.budgetTitle).trim();
+        }
+
+        saveState();
+        toast(`Integrat: ${addedTasks} feina/es, ${(parsed.materials||[]).length} material/s`);
+      } catch (err) {
+        toast('Error Gemini àudio: ' + err.message);
+      }
+    }
+
+    function buildIcs(tasksArr) {
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      const body = tasksArr.filter(t => t.dueDate).map(t => {
+        const d = t.dueDate.replace(/-/g, '');
+        const allDay = !t.dueTime;
+        const start = allDay ? d : `${d}T${t.dueTime.replace(':','')}00`;
+        let end;
+        if (allDay) {
+          const dt = new Date(t.dueDate + 'T00:00:00'); dt.setDate(dt.getDate() + 1);
+          end = dt.toISOString().slice(0,10).replace(/-/g,'');
+        } else {
+          const dt = new Date(`${t.dueDate}T${t.dueTime}:00`);
+          dt.setMinutes(dt.getMinutes() + (Number(t.durationMin) || 60));
+          end = `${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,'0')}${String(dt.getDate()).padStart(2,'0')}T${String(dt.getHours()).padStart(2,'0')}${String(dt.getMinutes()).padStart(2,'0')}00`;
+        }
+        const rem = Number(t.reminderMin ?? 15);
+        const trig = rem === 0 ? 'TRIGGER:PT0S' : `TRIGGER:-PT${rem}M`;
+        const sum = `[${t.tag}] ${t.text}`.replace(/\n/g,' ');
+        return [
+          'BEGIN:VEVENT',
+          `UID:${t.id}@diaadia`,
+          `DTSTAMP:${stamp}`,
+          allDay ? `DTSTART;VALUE=DATE:${start}` : `DTSTART:${start}`,
+          allDay ? `DTEND;VALUE=DATE:${end}` : `DTEND:${end}`,
+          `SUMMARY:${sum}`,
+          `DESCRIPTION:${(t.note || '').replace(/\n/g,'\\n')}`,
+          'BEGIN:VALARM', trig, 'ACTION:DISPLAY', `DESCRIPTION:${sum}`, 'END:VALARM',
+          'END:VEVENT'
+        ].join('\r\n');
+      }).join('\r\n');
+      return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dia a Dia//CA','CALSCALE:GREGORIAN',body,'END:VCALENDAR'].join('\r\n');
+    }
+
+    function downloadIcs(name, tasksArr) {
+      const blob = new Blob([buildIcs(tasksArr)], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast('Fitxer .ics descarregat');
+    }
 
     function renderAll() {
-      renderTasks();
-      renderEvents();
+      document.documentElement.classList.toggle('dark', state.settings.theme === 'dark');
+      document.getElementById('btn-theme').textContent = state.settings.theme === 'dark' ? '☀️' : '🌙';
+      try {
+        document.getElementById('header-date').textContent = new Intl.DateTimeFormat('ca-ES', { weekday:'long', day:'numeric', month:'long' }).format(new Date());
+      } catch (e) {}
+
+      const visTabs = state.settings.tabs.filter(t => t.visible);
+      if (!visTabs.some(t => t.id === activeTab)) activeTab = visTabs[0].id;
+      const nav = document.getElementById('bottom-nav');
+      nav.style.gridTemplateColumns = `repeat(${visTabs.length}, 1fr)`;
+      nav.innerHTML = visTabs.map(t => `
+        <button class="nav-btn ${t.id===activeTab?'active':''}" onclick="switchTab('${t.id}')">
+          <span class="nav-ico">${TAB_META[t.id]?.ico || '•'}</span>
+          <span>${esc(t.label)}</span>
+        </button>`).join('');
+
+      ['briefing','agenda','materials','pressupost','historial'].forEach(id => {
+        document.getElementById('tab-' + id).classList.toggle('hidden', id !== activeTab);
+      });
+
+      renderBriefing();
+      renderAgenda();
       renderMaterials();
       renderBudget();
+      renderHistory();
+      if (!document.getElementById('settings-screen').classList.contains('hidden')) renderSettings();
     }
+
+    function renderTaskRow(t) {
+      return `
+        <div class="list-item">
+          <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')" />
+          <div class="item-body">
+            <div class="item-title ${t.done?'item-done':''}">${esc(t.text)}</div>
+            <div class="item-meta">
+              ${tagBadge(t.tag)}
+              ${t.dueDate ? `<span>📅 ${esc(t.dueDate)}${t.dueTime ? ' · ' + esc(t.dueTime) : ''}</span>` : ''}
+              ${t.gcalEventId ? `<span class="badge badge-gcal">GCal</span>` : ''}
+              ${t.note ? `<span>${esc(t.note)}</span>` : ''}
+            </div>
+            ${t.dueDate ? `
+              <div class="item-btns">
+                ${isGcalOk() ? `<button class="btn btn-sm btn-sky" onclick="sendOneGcal('${t.id}')">🔄 ${t.gcalEventId?'Actualitzar GCal':'Enviar a GCal'}</button>` : ''}
+                <button class="btn btn-sm" onclick="downloadOneIcs('${t.id}')">⬇️ .ics</button>
+              </div>` : ''}
+          </div>
+          <div class="item-actions">
+            <button class="icon-btn" style="width:32px;height:32px;font-size:14px" onclick="openTaskModal('${t.id}')">✏️</button>
+            <button class="icon-btn" style="width:32px;height:32px;font-size:14px" onclick="deleteTask('${t.id}')">🗑️</button>
+          </div>
+        </div>`;
+    }
+
+    function renderBriefing() {
+      ['prioritats','avui','bloquejos'].forEach(b => {
+        const items = state.tasks.filter(t => t.bucket === b);
+        document.getElementById('count-' + b).textContent = items.length;
+        document.getElementById('list-' + b).innerHTML = items.length
+          ? items.map(renderTaskRow).join('')
+          : `<div class="empty">Cap tasca aquí.</div>`;
+      });
+    }
+
+    function renderAgenda() {
+      document.getElementById('gcal-banner').classList.toggle('hidden', isGcalOk());
+      const today = new Date();
+      const todayStr = today.toISOString().slice(0,10);
+      const tom = new Date(today); tom.setDate(today.getDate()+1);
+      const tomStr = tom.toISOString().slice(0,10);
+
+      const gIds = new Set(state.tasks.map(t => t.gcalEventId).filter(Boolean));
+      const groups = { avui: [], dema: [], propers: [], sense: [] };
+
+      state.tasks.forEach(t => {
+        if (!t.dueDate) groups.sense.push({ kind:'t', d:t });
+        else if (t.dueDate <= todayStr) groups.avui.push({ kind:'t', d:t });
+        else if (t.dueDate === tomStr) groups.dema.push({ kind:'t', d:t });
+        else groups.propers.push({ kind:'t', d:t });
+      });
+
+      gcalEvents.forEach(ev => {
+        if (gIds.has(ev.id)) return;
+        const ds = (ev.start || '').slice(0,10);
+        const item = { kind:'g', d:ev };
+        if (ds <= todayStr) groups.avui.push(item);
+        else if (ds === tomStr) groups.dema.push(item);
+        else groups.propers.push(item);
+      });
+
+      const defs = [
+        ['avui', 'Avui / Pendents'],
+        ['dema', 'Demà'],
+        ['propers', 'Propers dies'],
+        ['sense', 'Sense data']
+      ];
+
+      document.getElementById('agenda-container').innerHTML = defs.map(([k, title]) => {
+        const arr = groups[k];
+        if (!arr.length) return '';
+        return `
+          <div class="card">
+            <div class="card-head"><span>${title}</span><span class="badge badge-count">${arr.length}</span></div>
+            ${arr.map(x => x.kind === 't' ? renderTaskRow(x.d) : `
+              <div class="list-item">
+                <span style="font-size:16px">📅</span>
+                <div class="item-body">
+                  <div class="item-title">${esc(x.d.title)}</div>
+                  <div class="item-meta">
+                    <span class="badge badge-gcal">Google Calendar</span>
+                    <span>${esc((x.d.start||'').slice(0,10))}</span>
+                  </div>
+                </div>
+              </div>`).join('')}
+          </div>`;
+      }).join('') || `<div class="card empty">Encara no tens recordatoris a l'agenda.</div>`;
+    }
+
+    function renderMaterials() {
+      const box = document.getElementById('materials-container');
+      if (!state.materials.length) {
+        box.innerHTML = `<div class="card empty">Llista de materials buida.</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="card">` + state.materials.map(m => `
+        <div class="list-item">
+          <input type="checkbox" ${m.done?'checked':''} onchange="toggleMat('${m.id}')" />
+          <div class="item-body">
+            <div class="item-title ${m.done?'item-done':''}">${esc(m.desc)}</div>
+            <div class="item-meta"><span>[${esc(m.cat)}]</span><span>${esc(m.qty || 'Per definir')}</span></div>
+          </div>
+          <button class="icon-btn" style="width:32px;height:32px;font-size:14px" onclick="delMat('${m.id}')">🗑️</button>
+        </div>`).join('') + `</div>`;
+    }
+
+    function renderBudget() {
+      const tEl = document.getElementById('budget-title');
+      if (document.activeElement !== tEl) tEl.value = state.budget.title || '';
+      document.getElementById('budget-iva').value = String(state.budget.iva ?? state.settings.defaultIva);
+
+      document.getElementById('budget-lines').innerHTML = state.budget.lines.map(l => `
+        <div class="card card-pad stack">
+          <div style="display:flex;gap:6px">
+            <input type="text" value="${esc(l.concept)}" placeholder="Concepte" onchange="updLine('${l.id}','concept',this.value)" />
+            <button class="icon-btn" onclick="delLine('${l.id}')">🗑️</button>
+          </div>
+          <div class="grid-3">
+            <input type="number" step="any" min="0" value="${l.qty}" onchange="updLine('${l.id}','qty',this.value)" placeholder="Quant." />
+            <input type="number" step="0.01" min="0" value="${l.price ?? ''}" onchange="updLine('${l.id}','price',this.value)" placeholder="Preu" />
+            <div style="display:flex;align-items:center;justify-content:flex-end;font-weight:700;font-size:13px">${fmtMoney((Number(l.qty)||0)*(Number(l.price)||0))}</div>
+          </div>
+        </div>`).join('');
+
+      const sub = state.budget.lines.reduce((a, l) => a + (Number(l.qty)||0)*(Number(l.price)||0), 0);
+      const ivaAmt = sub * (Number(state.budget.iva||0)/100);
+      document.getElementById('budget-subtotal').textContent = fmtMoney(sub);
+      document.getElementById('budget-iva-amt').textContent = fmtMoney(ivaAmt);
+      document.getElementById('budget-total').textContent = fmtMoney(sub + ivaAmt);
+    }
+
+    function renderHistory() {
+      const q = (document.getElementById('history-search').value || '').toLowerCase();
+      const items = state.history.filter(h => !q || (h.title||'').toLowerCase().includes(q) || (h.text||'').toLowerCase().includes(q));
+      document.getElementById('history-container').innerHTML = items.length ? items.map(h => `
+        <div class="card card-pad stack">
+          <div class="row-between">
+            <strong>${esc(h.title)}</strong>
+            <button class="icon-btn" style="width:30px;height:30px;font-size:14px" onclick="delHist('${h.id}')">🗑️</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);white-space:pre-line">${esc(h.text)}</div>
+          <button class="btn btn-sm" onclick="copyText(${JSON.stringify(h.text)})">📋 Copiar</button>
+        </div>`).join('') : `<div class="card empty">Historial buit.</div>`;
+    }
+
+    function renderSettings() {
+      document.getElementById('cfg-gemini-key').value = state.settings.geminiKey || '';
+      document.getElementById('cfg-gemini-model').value = state.settings.geminiModel || 'gemini-2.5-flash';
+      document.getElementById('cfg-gcal-url').value = state.settings.gcalUrl || '';
+      document.getElementById('cfg-gcal-key').value = state.settings.gcalKey || '';
+      document.getElementById('cfg-gcal-status').textContent = isGcalOk() ? 'Configurat' : 'No configurat';
+      document.getElementById('cfg-theme').value = state.settings.theme;
+      document.getElementById('cfg-currency').value = state.settings.currency;
+      document.getElementById('cfg-iva').value = String(state.settings.defaultIva);
+
+      const visCount = state.settings.tabs.filter(t => t.visible).length;
+      document.getElementById('cfg-tabs-list').innerHTML = state.settings.tabs.map((t, i) => `
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="btn btn-sm" onclick="moveTab(${i},-1)" ${i===0?'disabled':''}>▲</button>
+          <button class="btn btn-sm" onclick="moveTab(${i},1)" ${i===state.settings.tabs.length-1?'disabled':''}>▼</button>
+          <input type="text" value="${esc(t.label)}" onchange="renameTab(${i},this.value)" style="min-height:34px" />
+          <input type="checkbox" ${t.visible?'checked':''} ${t.visible&&visCount<=1?'disabled':''} onchange="toggleTab(${i})" style="width:20px;height:20px;accent-color:var(--primary)" />
+        </div>`).join('');
+
+      document.getElementById('cfg-tags-list').innerHTML = state.settings.tags.map((t, i) => `
+        <div style="display:flex;align-items:center;gap:6px">
+          <input type="color" value="${t.color}" onchange="updTag(${i},'color',this.value)" style="width:38px;height:34px;border:none;background:none" />
+          <input type="text" value="${esc(t.name)}" onchange="updTag(${i},'name',this.value)" style="min-height:34px" />
+          <button class="btn btn-sm" onclick="delTag(${i})" ${state.settings.tags.length<=1?'disabled':''}>🗑️</button>
+        </div>`).join('');
+    }
+
+    window.switchTab = (id) => { activeTab = id; renderAll(); };
+    window.openSettings = () => { document.getElementById('settings-screen').classList.remove('hidden'); renderSettings(); };
+    window.closeSettings = () => { document.getElementById('settings-screen').classList.add('hidden'); };
+
+    window.openTaskModal = (id = '') => {
+      const sel = document.getElementById('t-tag');
+      sel.innerHTML = state.settings.tags.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('');
+      const t = id ? state.tasks.find(x => x.id === id) : null;
+      document.getElementById('task-modal-title').textContent = t ? 'Editar tasca' : 'Nova tasca';
+      document.getElementById('t-id').value = t ? t.id : '';
+      document.getElementById('t-text').value = t ? t.text : '';
+      document.getElementById('t-bucket').value = t ? t.bucket : 'avui';
+      document.getElementById('t-tag').value = t ? t.tag : (state.settings.tags[0]?.name || 'EW');
+      document.getElementById('t-date').value = t ? (t.dueDate || '') : '';
+      document.getElementById('t-time').value = t ? (t.dueTime || '') : '';
+      document.getElementById('t-reminder').value = String(t ? (t.reminderMin ?? 15) : 15);
+      document.getElementById('t-duration').value = t ? (t.durationMin || 60) : 60;
+      document.getElementById('t-note').value = t ? (t.note || '') : '';
+      document.getElementById('t-gcal-row').classList.toggle('hidden', !isGcalOk());
+      document.getElementById('t-send-gcal').checked = !!(t && t.gcalEventId);
+      document.getElementById('task-modal').classList.remove('hidden');
+    };
+    window.closeTaskModal = () => document.getElementById('task-modal').classList.add('hidden');
+
+    window.toggleTask = (id) => { const t = state.tasks.find(x => x.id === id); if (t) { t.done = !t.done; saveState(); } };
+    window.deleteTask = async (id) => {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) await deleteTaskGcal(t);
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      toast('Tasca esborrada');
+    };
+    window.sendOneGcal = async (id) => { const t = state.tasks.find(x => x.id === id); if (t) { await pushTaskGcal(t); saveState(); } };
+    window.downloadOneIcs = (id) => { const t = state.tasks.find(x => x.id === id); if (t && t.dueDate) downloadIcs(`tasca-${t.dueDate}.ics`, [t]); };
+
+    window.toggleMat = (id) => { const m = state.materials.find(x => x.id === id); if (m) { m.done = !m.done; saveState(); } };
+    window.delMat = (id) => { state.materials = state.materials.filter(x => x.id !== id); saveState(); };
+    window.updLine = (id, k, v) => { const l = state.budget.lines.find(x => x.id === id); if (l) { l[k] = k === 'concept' ? v : (v === '' ? null : Number(v)); saveState(); } };
+    window.delLine = (id) => { state.budget.lines = state.budget.lines.filter(x => x.id !== id); saveState(); };
+    window.delHist = (id) => { state.history = state.history.filter(x => x.id !== id); saveState(); };
+
+    window.moveTab = (i, dir) => { const n = i + dir; if (n < 0 || n >= state.settings.tabs.length) return; const a = state.settings.tabs; [a[i], a[n]] = [a[n], a[i]]; saveState(); };
+    window.renameTab = (i, v) => { if (v.trim()) { state.settings.tabs[i].label = v.trim(); saveState(); } };
+    window.toggleTab = (i) => { state.settings.tabs[i].visible = !state.settings.tabs[i].visible; saveState(); };
+    window.updTag = (i, k, v) => { if (v.trim()) { state.settings.tags[i][k] = v.trim(); saveState(); } };
+    window.delTag = (i) => { if (state.settings.tags.length > 1) { state.settings.tags.splice(i, 1); saveState(); } };
+
+    document.getElementById('btn-fab-audio').onclick = toggleAudioAI;
+    document.getElementById('btn-theme').onclick = () => { state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'; saveState(); };
+    document.getElementById('btn-settings').onclick = openSettings;
+
+    document.getElementById('btn-save-task').onclick = async () => {
+      const text = document.getElementById('t-text').value.trim();
+      if (!text) { toast('Escriu una descripció'); return; }
+      const id = document.getElementById('t-id').value;
+      const obj = {
+        text,
+        bucket: document.getElementById('t-bucket').value,
+        tag: document.getElementById('t-tag').value,
+        dueDate: document.getElementById('t-date').value || '',
+        dueTime: document.getElementById('t-time').value || '',
+        reminderMin: Number(document.getElementById('t-reminder').value),
+        durationMin: Number(document.getElementById('t-duration').value) || 60,
+        note: document.getElementById('t-note').value.trim()
+      };
+      let task;
+      if (id) { task = state.tasks.find(x => x.id === id); Object.assign(task, obj); }
+      else { task = { id: uid(), ...obj, gcalEventId: '', done: false }; state.tasks.unshift(task); }
+      closeTaskModal();
+      if (document.getElementById('t-send-gcal').checked && task.dueDate && isGcalOk()) await pushTaskGcal(task);
+      saveState();
+      toast('Tasca desada');
+    };
+
+    document.getElementById('btn-mic').onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { toast('Dictat no disponible en aquest navegador'); return; }
+      const r = new SR();
+      r.lang = 'ca-ES';
+      r.onresult = (e) => {
+        const txt = e.results[0][0].transcript;
+        const ta = document.getElementById('t-text');
+        ta.value = (ta.value ? ta.value + ' ' : '') + txt;
+      };
+      r.start();
+      toast('Escoltant...');
+    };
+
+    document.getElementById('btn-copy-briefing').onclick = () => {
+      const fmt = b => state.tasks.filter(t => t.bucket===b).map(t => `${t.done?'✓':'•'} [${t.tag}] ${t.text}`).join('\n') || 'Cap.';
+      copyText(`BRIEFING DIA A DIA\n\nPRIORITATS\n${fmt('prioritats')}\n\nPER AVUI\n${fmt('avui')}\n\nBLOQUEJOS\n${fmt('bloquejos')}`);
+    };
+    document.getElementById('btn-archive-done').onclick = () => {
+      const done = state.tasks.filter(t => t.done);
+      if (!done.length) { toast('Cap tasca feta'); return; }
+      state.history.unshift({ id: uid(), title: `Tasques arxivades (${done.length})`, text: done.map(t => `[${t.tag}] ${t.text}`).join('\n') });
+      state.tasks = state.tasks.filter(t => !t.done);
+      saveState();
+      toast('Arxivades a l\'Historial');
+    };
+
+    document.getElementById('btn-sync-gcal').onclick = syncGcal;
+    document.getElementById('btn-cfg-sync').onclick = syncGcal;
+    document.getElementById('btn-export-ics').onclick = () => {
+      const arr = state.tasks.filter(t => t.dueDate);
+      if (!arr.length) { toast('Cap tasca amb data'); return; }
+      downloadIcs('dia-a-dia.ics', arr);
+    };
+
+    document.getElementById('form-material').onsubmit = (e) => {
+      e.preventDefault();
+      const desc = document.getElementById('mat-desc').value.trim();
+      if (!desc) return;
+      state.materials.unshift({ id: uid(), desc, qty: document.getElementById('mat-qty').value.trim() || 'Per definir', cat: document.getElementById('mat-cat').value, done: false });
+      document.getElementById('mat-desc').value = '';
+      document.getElementById('mat-qty').value = '';
+      saveState();
+    };
+    document.getElementById('btn-copy-materials').onclick = () => copyText(state.materials.map(m => `${m.done?'✓':'☐'} [${m.cat}] ${m.desc} (${m.qty})`).join('\n') || 'Buit');
+    document.getElementById('btn-clear-bought').onclick = () => { state.materials = state.materials.filter(m => !m.done); saveState(); };
+
+    document.getElementById('budget-title').oninput = (e) => { state.budget.title = e.target.value; saveState(); };
+    document.getElementById('budget-iva').onchange = (e) => { state.budget.iva = Number(e.target.value); saveState(); };
+    document.getElementById('btn-add-line').onclick = () => { state.budget.lines.push({ id: uid(), concept: '', qty: 1, price: null }); saveState(); };
+    document.getElementById('btn-clear-budget').onclick = () => { state.budget = { title: '', iva: state.settings.defaultIva, lines: [] }; saveState(); };
+    document.getElementById('btn-copy-budget').onclick = () => copyText(`PRESSUPOST: ${state.budget.title || 'Esborrany'}\n` + state.budget.lines.map(l => `• ${l.concept} (${l.qty}x) = ${fmtMoney((l.qty||0)*(l.price||0))}`).join('\n') + `\nTotal: ${document.getElementById('budget-total').textContent}`);
+    document.getElementById('btn-save-budget').onclick = () => {
+      if (!state.budget.lines.length) { toast('Afegeix alguna línia primer'); return; }
+      const txt = state.budget.lines.map(l => `• ${l.concept} (${l.qty}x) = ${fmtMoney((l.qty||0)*(l.price||0))}`).join('\n') + `\nTotal: ${document.getElementById('budget-total').textContent}`;
+      state.history.unshift({ id: uid(), title: state.budget.title || 'Pressupost', text: txt });
+      saveState();
+      toast('Desat a l\'Historial');
+    };
+
+    document.getElementById('history-search').oninput = renderHistory;
+
+    document.getElementById('cfg-gemini-key').onchange = (e) => { state.settings.geminiKey = e.target.value.trim(); saveState(); };
+    document.getElementById('cfg-gemini-model').onchange = (e) => { state.settings.geminiModel = e.target.value; saveState(); };
+    document.getElementById('cfg-gcal-url').onchange = (e) => { state.settings.gcalUrl = e.target.value.trim(); saveState(); };
+    document.getElementById('cfg-gcal-key').onchange = (e) => { state.settings.gcalKey = e.target.value.trim(); saveState(); };
+    document.getElementById('cfg-theme').onchange = (e) => { state.settings.theme = e.target.value; saveState(); };
+    document.getElementById('cfg-currency').onchange = (e) => { state.settings.currency = e.target.value; saveState(); };
+    document.getElementById('cfg-iva').onchange = (e) => { state.settings.defaultIva = Number(e.target.value); state.budget.iva = Number(e.target.value); saveState(); };
+
+    document.getElementById('btn-test-gcal').onclick = async () => {
+      state.settings.gcalUrl = document.getElementById('cfg-gcal-url').value.trim();
+      state.settings.gcalKey = document.getElementById('cfg-gcal-key').value.trim();
+      saveState();
+      const box = document.getElementById('cfg-test-msg');
+      box.className = 'status-box'; box.textContent = 'Provant connexió...'; box.classList.remove('hidden');
+      try {
+        const data = await gcalGet('ping');
+        if (data.ok) {
+          box.className = 'status-box status-ok';
+          box.textContent = `Connectat! Calendari: ${data.calendari || 'Principal'}`;
+        } else throw new Error(data.error || 'Clau incorrecta');
+      } catch (err) {
+        box.className = 'status-box status-err';
+        box.textContent = 'Error: ' + err.message;
+      }
+    };
+
+    document.getElementById('form-add-tag').onsubmit = (e) => {
+      e.preventDefault();
+      const name = document.getElementById('new-tag-name').value.trim();
+      const color = document.getElementById('new-tag-color').value;
+      if (!name) return;
+      state.settings.tags.push({ id: uid(), name, color });
+      document.getElementById('new-tag-name').value = '';
+      saveState();
+    };
+
+    document.getElementById('btn-export-json').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'dia-a-dia-copia.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast('Còpia exportada');
+    };
+    document.getElementById('input-import-json').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { state = JSON.parse(String(r.result)); saveState(); toast('Còpia importada'); }
+        catch (err) { toast('Fitxer JSON no vàlid'); }
+      };
+      r.readAsText(f); e.target.value = '';
+    };
+
+    loadState();
     renderAll();
 
     if ('serviceWorker' in navigator) {
