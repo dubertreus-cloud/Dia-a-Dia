@@ -93,6 +93,7 @@
       border: none; background: transparent; color: var(--text);
       font-size: 19px; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
     }
     .icon-btn:hover { background: var(--surface-alt); }
 
@@ -110,12 +111,15 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      overflow: hidden;
+      overflow: visible;
+      min-width: 0;
     }
     .card-pad { padding: 14px; }
     .card-head {
       padding: 10px 14px;
       border-bottom: 1px solid var(--border);
+      border-top-left-radius: var(--radius);
+      border-top-right-radius: var(--radius);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -160,6 +164,7 @@
       border: 1px solid var(--border); background: var(--surface);
       color: var(--text); font-size: 13px; font-weight: 600;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      max-width: 100%;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -175,15 +180,17 @@
     label.field-label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
     input[type="text"], input[type="url"], input[type="password"], input[type="number"],
     input[type="date"], input[type="time"], input[type="search"], select, textarea {
-      width: 100%; min-height: 40px; padding: 8px 11px;
+      width: 100%; min-width: 0; max-width: 100%;
+      min-height: 42px; padding: 8px 11px;
       border-radius: 10px; border: 1px solid var(--border);
       background: var(--surface-alt); color: var(--text);
       font-size: 14px; font-family: inherit;
     }
     textarea { min-height: 76px; resize: vertical; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-2 > *, .grid-3 > *, .stack > * { min-width: 0; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
     .empty { padding: 24px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
 
@@ -247,7 +254,10 @@
       width: 100%; max-width: 520px; height: 100%;
       background: var(--surface-alt); display: flex; flex-direction: column;
     }
-    .settings-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .settings-body {
+      flex: 1; overflow-y: auto; padding: 14px 14px 36px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
     .toast {
@@ -273,8 +283,8 @@
         </div>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" id="btn-theme" title="Tema clar/fosc">🌙</button>
-        <button class="icon-btn" id="btn-settings" title="Configuració">⚙️</button>
+        <button type="button" class="icon-btn" id="btn-theme" title="Tema clar/fosc">🌙</button>
+        <button type="button" class="icon-btn" id="btn-settings" title="Configuració">⚙️</button>
       </div>
     </header>
 
@@ -282,8 +292,8 @@
       <section id="tab-briefing" class="stack">
         <div class="toolbar">
           <div class="toolbar-group">
-            <button class="btn btn-sm" id="btn-copy-briefing">📋 Copiar</button>
-            <button class="btn btn-sm" id="btn-archive-done">🗄️ Arxivar fetes</button>
+            <button type="button" class="btn btn-sm" id="btn-copy-briefing">📋 Copiar</button>
+            <button type="button" class="btn btn-sm" id="btn-archive-done">🗄️ Arxivar fetes</button>
           </div>
         </div>
         <div class="card b-prior">
@@ -302,16 +312,16 @@
 
       <section id="tab-agenda" class="stack hidden">
         <div class="toolbar">
-          <button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ Recordatori</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openTaskModal()">+ Recordatori</button>
           <div class="toolbar-group">
-            <button class="btn btn-sky btn-sm" id="btn-sync-gcal">🔄 Sincronitzar GCal</button>
-            <button class="btn btn-sm" id="btn-export-ics">⬇️ .ics</button>
+            <button type="button" class="btn btn-sky btn-sm" id="btn-sync-gcal">🔄 Sincronitzar GCal</button>
+            <button type="button" class="btn btn-sm" id="btn-export-ics">⬇️ .ics</button>
           </div>
         </div>
         <div id="gcal-banner" class="card card-pad hidden">
           <div class="row-between">
             <span style="font-size:12px;color:var(--text-muted)">Google Calendar no configurat.</span>
-            <button class="btn btn-sm btn-primary" onclick="openSettings()">Configurar</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="openSettings()">Configurar</button>
           </div>
         </div>
         <div id="agenda-container" class="stack"></div>
@@ -319,8 +329,8 @@
 
       <section id="tab-materials" class="stack hidden">
         <div class="toolbar">
-          <button class="btn btn-sm" id="btn-copy-materials">📋 Copiar llista</button>
-          <button class="btn btn-sm" id="btn-clear-bought">🧹 Treure comprats</button>
+          <button type="button" class="btn btn-sm" id="btn-copy-materials">📋 Copiar llista</button>
+          <button type="button" class="btn btn-sm" id="btn-clear-bought">🧹 Treure comprats</button>
         </div>
         <form id="form-material" class="card card-pad stack">
           <input type="text" id="mat-desc" required placeholder="Material (ex.: Cargols inox M6)" />
@@ -341,19 +351,19 @@
 
       <section id="tab-pressupost" class="stack hidden">
         <div class="toolbar">
-          <button class="btn btn-sm" id="btn-copy-budget">📋 Copiar</button>
-          <button class="btn btn-sm" id="btn-clear-budget">🗑️ Buidar</button>
+          <button type="button" class="btn btn-sm" id="btn-copy-budget">📋 Copiar</button>
+          <button type="button" class="btn btn-sm" id="btn-clear-budget">🗑️ Buidar</button>
         </div>
         <div class="card card-pad">
           <label class="field-label">Títol / Client</label>
           <input type="text" id="budget-title" placeholder="Ex.: Reparació porta taller" />
         </div>
         <div id="budget-lines" class="stack"></div>
-        <button class="btn btn-block" id="btn-add-line">+ Afegir línia</button>
+        <button type="button" class="btn btn-block" id="btn-add-line">+ Afegir línia</button>
         <div class="card card-pad stack">
           <div class="row-between">
             <span style="font-size:12px;font-weight:700;color:var(--text-muted)">IVA</span>
-            <select id="budget-iva" style="width:auto;min-height:34px">
+            <select id="budget-iva" style="width:auto;min-height:36px">
               <option value="0">Exclòs (0%)</option>
               <option value="4">4%</option>
               <option value="10">10%</option>
@@ -369,7 +379,7 @@
           <div class="row-between" style="font-size:17px;font-weight:800;border-top:1px solid var(--border);padding-top:8px">
             <span>Total</span><span id="budget-total" style="color:var(--primary)">0,00 €</span>
           </div>
-          <button class="btn btn-primary btn-block" id="btn-save-budget">💾 Desar a l'Historial</button>
+          <button type="button" class="btn btn-primary btn-block" id="btn-save-budget">💾 Desar a l'Historial</button>
         </div>
       </section>
 
@@ -392,7 +402,7 @@
     <div class="modal">
       <div class="modal-head">
         <div class="modal-title" id="task-modal-title">Nova tasca</div>
-        <button class="icon-btn" onclick="closeTaskModal()">✖</button>
+        <button type="button" class="icon-btn" onclick="closeTaskModal()">✖</button>
       </div>
       <input type="hidden" id="t-id" />
       <div>
@@ -449,8 +459,8 @@
         Enviar / Actualitzar a Google Calendar
       </label>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
-        <button class="btn" onclick="closeTaskModal()">Cancel·lar</button>
-        <button class="btn btn-primary" id="btn-save-task">Desar</button>
+        <button type="button" class="btn" onclick="closeTaskModal()">Cancel·lar</button>
+        <button type="button" class="btn btn-primary" id="btn-save-task">Desar</button>
       </div>
     </div>
   </div>
@@ -460,7 +470,7 @@
     <div class="settings-inner">
       <header>
         <div class="brand">
-          <button class="icon-btn" onclick="closeSettings()">⬅️</button>
+          <button type="button" class="icon-btn" onclick="closeSettings()">⬅️</button>
           <div class="brand-title">Configuració</div>
         </div>
       </header>
@@ -495,8 +505,8 @@
           </div>
           <div id="cfg-test-msg" class="status-box hidden"></div>
           <div class="grid-2">
-            <button class="btn btn-sky" id="btn-test-gcal">🔌 Provar connexió</button>
-            <button class="btn" id="btn-cfg-sync">🔄 Sincronitzar</button>
+            <button type="button" class="btn btn-sky" id="btn-test-gcal">🔌 Provar connexió</button>
+            <button type="button" class="btn" id="btn-cfg-sync">🔄 Sincronitzar</button>
           </div>
         </div>
 
@@ -537,17 +547,17 @@
 
         <div class="card card-pad stack">
           <strong>🏷️ Etiquetes</strong>
-          <form id="form-add-tag" style="display:flex;gap:6px">
+          <form id="form-add-tag" style="display:flex;gap:6px;align-items:center">
             <input type="text" id="new-tag-name" placeholder="Nova etiqueta..." required />
-            <input type="color" id="new-tag-color" value="#0284c7" style="width:46px;height:40px;padding:2px;border-radius:8px;border:1px solid var(--border);background:none" />
-            <button type="submit" class="btn btn-primary">+</button>
+            <input type="color" id="new-tag-color" value="#0284c7" style="width:46px;height:42px;padding:2px;border-radius:8px;border:1px solid var(--border);background:none;flex-shrink:0" />
+            <button type="submit" class="btn btn-primary" style="flex-shrink:0">+</button>
           </form>
           <div id="cfg-tags-list" class="stack"></div>
         </div>
 
         <div class="card card-pad stack">
           <strong>💾 Còpia de seguretat (JSON)</strong>
-          <button class="btn btn-primary" id="btn-export-json">⬇️ Exportar dades (.json)</button>
+          <button type="button" class="btn btn-primary" id="btn-export-json">⬇️ Exportar dades (.json)</button>
           <label class="btn" style="cursor:pointer">
             ⬆️ Importar dades (.json)
             <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
@@ -626,9 +636,13 @@
       } catch (e) {}
     }
 
-    function saveState() {
+    function persistOnly() {
       try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
-      renderAll();
+    }
+
+    function saveState(opts = {}) {
+      persistOnly();
+      renderAll(opts);
     }
 
     function toast(msg) {
@@ -666,6 +680,11 @@
       return !!(state.settings.gcalUrl && state.settings.gcalUrl.startsWith('http') && state.settings.gcalKey);
     }
 
+    function syncGcalBadge() {
+      const el = document.getElementById('cfg-gcal-status');
+      if (el) el.textContent = isGcalOk() ? 'Configurat' : 'No configurat';
+    }
+
     async function gcalGet(action, extra = '') {
       const url = `${state.settings.gcalUrl.trim()}?key=${encodeURIComponent(state.settings.gcalKey.trim())}&action=${action}${extra}`;
       const res = await fetch(url);
@@ -690,7 +709,7 @@
         if (!data.ok) throw new Error(data.error || 'Error');
         gcalEvents = Array.isArray(data.events) ? data.events : [];
         toast(`Sincronitzats ${gcalEvents.length} esdeveniments`);
-        renderAll();
+        renderAll({ skipSettings: true });
       } catch (err) {
         toast('Error GCal: ' + err.message);
       }
@@ -860,7 +879,7 @@ Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
           state.budget.title = String(parsed.budgetTitle).trim();
         }
 
-        saveState();
+        saveState({ skipSettings: true });
         toast(`Integrat: ${addedTasks} feina/es, ${(parsed.materials||[]).length} material/s`);
       } catch (err) {
         toast('Error Gemini àudio: ' + err.message);
@@ -909,7 +928,8 @@ Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
       toast('Fitxer .ics descarregat');
     }
 
-    function renderAll() {
+    function renderAll(opts = {}) {
+      const { skipSettings = false } = opts;
       document.documentElement.classList.toggle('dark', state.settings.theme === 'dark');
       document.getElementById('btn-theme').textContent = state.settings.theme === 'dark' ? '☀️' : '🌙';
       try {
@@ -921,7 +941,7 @@ Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
       const nav = document.getElementById('bottom-nav');
       nav.style.gridTemplateColumns = `repeat(${visTabs.length}, 1fr)`;
       nav.innerHTML = visTabs.map(t => `
-        <button class="nav-btn ${t.id===activeTab?'active':''}" onclick="switchTab('${t.id}')">
+        <button type="button" class="nav-btn ${t.id===activeTab?'active':''}" onclick="switchTab('${t.id}')">
           <span class="nav-ico">${TAB_META[t.id]?.ico || '•'}</span>
           <span>${esc(t.label)}</span>
         </button>`).join('');
@@ -935,7 +955,9 @@ Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
       renderMaterials();
       renderBudget();
       renderHistory();
-      if (!document.getElementById('settings-screen').classList.contains('hidden')) renderSettings();
+      if (!skipSettings && !document.getElementById('settings-screen').classList.contains('hidden')) {
+        renderSettings();
+      }
     }
 
     function renderTaskRow(t) {
@@ -952,13 +974,13 @@ Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
             </div>
             ${t.dueDate ? `
               <div class="item-btns">
-                ${isGcalOk() ? `<button class="btn btn-sm btn-sky" onclick="sendOneGcal('${t.id}')">🔄 ${t.gcalEventId?'Actualitzar GCal':'Enviar a GCal'}</button>` : ''}
-                <button class="btn btn-sm" onclick="downloadOneIcs('${t.id}')">⬇️ .ics</button>
+                ${isGcalOk() ? `<button type="button" class="btn btn-sm btn-sky" onclick="sendOneGcal('${t.id}')">🔄 ${t.gcalEventId?'Actualitzar GCal':'Enviar a GCal'}</button>` : ''}
+                <button type="button" class="btn btn-sm" onclick="downloadOneIcs('${t.id}')">⬇️ .ics</button>
               </div>` : ''}
           </div>
           <div class="item-actions">
-            <button class="icon-btn" style="width:32px;height:32px;font-size:14px" onclick="openTaskModal('${t.id}')">✏️</button>
-            <button class="icon-btn" style="width:32px;height:32px;font-size:14px" onclick="deleteTask('${t.id}')">🗑️</button>
+            <button type="button" class="icon-btn" style="width:32px;height:32px;font-size:14px" onclick="openTaskModal('${t.id}')">✏️</button>
+            <button type="button" class="icon-btn" style="width:32px;height:32px;font-size:14px" onclick="deleteTask('${t.id}')">🗑️</button>
           </div>
         </div>`;
     }
@@ -1040,7 +1062,7 @@ Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
             <div class="item-title ${m.done?'item-done':''}">${esc(m.desc)}</div>
             <div class="item-meta"><span>[${esc(m.cat)}]</span><span>${esc(m.qty || 'Per definir')}</span></div>
           </div>
-          <button class="icon-btn" style="width:32px;height:32px;font-size:14px" onclick="delMat('${m.id}')">🗑️</button>
+          <button type="button" class="icon-btn" style="width:32px;height:32px;font-size:14px" onclick="delMat('${m.id}')">🗑️</button>
         </div>`).join('') + `</div>`;
     }
 
@@ -1053,7 +1075,7 @@ Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
         <div class="card card-pad stack">
           <div style="display:flex;gap:6px">
             <input type="text" value="${esc(l.concept)}" placeholder="Concepte" onchange="updLine('${l.id}','concept',this.value)" />
-            <button class="icon-btn" onclick="delLine('${l.id}')">🗑️</button>
+            <button type="button" class="icon-btn" onclick="delLine('${l.id}')">🗑️</button>
           </div>
           <div class="grid-3">
             <input type="number" step="any" min="0" value="${l.qty}" onchange="updLine('${l.id}','qty',this.value)" placeholder="Quant." />
@@ -1076,10 +1098,10 @@ Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
         <div class="card card-pad stack">
           <div class="row-between">
             <strong>${esc(h.title)}</strong>
-            <button class="icon-btn" style="width:30px;height:30px;font-size:14px" onclick="delHist('${h.id}')">🗑️</button>
+            <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:14px" onclick="delHist('${h.id}')">🗑️</button>
           </div>
           <div style="font-size:12px;color:var(--text-muted);white-space:pre-line">${esc(h.text)}</div>
-          <button class="btn btn-sm" onclick="copyText(${JSON.stringify(h.text)})">📋 Copiar</button>
+          <button type="button" class="btn btn-sm" onclick="copyText(${JSON.stringify(h.text)})">📋 Copiar</button>
         </div>`).join('') : `<div class="card empty">Historial buit.</div>`;
     }
 
@@ -1088,31 +1110,31 @@ Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
       document.getElementById('cfg-gemini-model').value = state.settings.geminiModel || 'gemini-2.5-flash';
       document.getElementById('cfg-gcal-url').value = state.settings.gcalUrl || '';
       document.getElementById('cfg-gcal-key').value = state.settings.gcalKey || '';
-      document.getElementById('cfg-gcal-status').textContent = isGcalOk() ? 'Configurat' : 'No configurat';
+      syncGcalBadge();
       document.getElementById('cfg-theme').value = state.settings.theme;
       document.getElementById('cfg-currency').value = state.settings.currency;
       document.getElementById('cfg-iva').value = String(state.settings.defaultIva);
 
       const visCount = state.settings.tabs.filter(t => t.visible).length;
       document.getElementById('cfg-tabs-list').innerHTML = state.settings.tabs.map((t, i) => `
-        <div style="display:flex;align-items:center;gap:6px">
-          <button class="btn btn-sm" onclick="moveTab(${i},-1)" ${i===0?'disabled':''}>▲</button>
-          <button class="btn btn-sm" onclick="moveTab(${i},1)" ${i===state.settings.tabs.length-1?'disabled':''}>▼</button>
-          <input type="text" value="${esc(t.label)}" onchange="renameTab(${i},this.value)" style="min-height:34px" />
-          <input type="checkbox" ${t.visible?'checked':''} ${t.visible&&visCount<=1?'disabled':''} onchange="toggleTab(${i})" style="width:20px;height:20px;accent-color:var(--primary)" />
+        <div style="display:flex;align-items:center;gap:6px;min-width:0">
+          <button type="button" class="btn btn-sm" onclick="moveTab(${i},-1)" ${i===0?'disabled':''}>▲</button>
+          <button type="button" class="btn btn-sm" onclick="moveTab(${i},1)" ${i===state.settings.tabs.length-1?'disabled':''}>▼</button>
+          <input type="text" value="${esc(t.label)}" onchange="renameTab(${i},this.value)" style="min-height:36px" />
+          <input type="checkbox" ${t.visible?'checked':''} ${t.visible&&visCount<=1?'disabled':''} onchange="toggleTab(${i})" style="width:20px;height:20px;accent-color:var(--primary);flex-shrink:0" />
         </div>`).join('');
 
       document.getElementById('cfg-tags-list').innerHTML = state.settings.tags.map((t, i) => `
-        <div style="display:flex;align-items:center;gap:6px">
-          <input type="color" value="${t.color}" onchange="updTag(${i},'color',this.value)" style="width:38px;height:34px;border:none;background:none" />
-          <input type="text" value="${esc(t.name)}" onchange="updTag(${i},'name',this.value)" style="min-height:34px" />
-          <button class="btn btn-sm" onclick="delTag(${i})" ${state.settings.tags.length<=1?'disabled':''}>🗑️</button>
+        <div style="display:flex;align-items:center;gap:6px;min-width:0">
+          <input type="color" value="${t.color}" onchange="updTag(${i},'color',this.value)" style="width:38px;height:36px;border:none;background:none;flex-shrink:0" />
+          <input type="text" value="${esc(t.name)}" onchange="updTag(${i},'name',this.value)" style="min-height:36px" />
+          <button type="button" class="btn btn-sm" onclick="delTag(${i})" ${state.settings.tags.length<=1?'disabled':''}>🗑️</button>
         </div>`).join('');
     }
 
-    window.switchTab = (id) => { activeTab = id; renderAll(); };
+    window.switchTab = (id) => { activeTab = id; renderAll({ skipSettings: true }); };
     window.openSettings = () => { document.getElementById('settings-screen').classList.remove('hidden'); renderSettings(); };
-    window.closeSettings = () => { document.getElementById('settings-screen').classList.add('hidden'); };
+    window.closeSettings = () => { persistOnly(); document.getElementById('settings-screen').classList.add('hidden'); renderAll({ skipSettings: true }); };
 
     window.openTaskModal = (id = '') => {
       const sel = document.getElementById('t-tag');
@@ -1134,31 +1156,31 @@ Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
     };
     window.closeTaskModal = () => document.getElementById('task-modal').classList.add('hidden');
 
-    window.toggleTask = (id) => { const t = state.tasks.find(x => x.id === id); if (t) { t.done = !t.done; saveState(); } };
+    window.toggleTask = (id) => { const t = state.tasks.find(x => x.id === id); if (t) { t.done = !t.done; saveState({ skipSettings: true }); } };
     window.deleteTask = async (id) => {
       const t = state.tasks.find(x => x.id === id);
       if (t) await deleteTaskGcal(t);
       state.tasks = state.tasks.filter(x => x.id !== id);
-      saveState();
+      saveState({ skipSettings: true });
       toast('Tasca esborrada');
     };
-    window.sendOneGcal = async (id) => { const t = state.tasks.find(x => x.id === id); if (t) { await pushTaskGcal(t); saveState(); } };
+    window.sendOneGcal = async (id) => { const t = state.tasks.find(x => x.id === id); if (t) { await pushTaskGcal(t); saveState({ skipSettings: true }); } };
     window.downloadOneIcs = (id) => { const t = state.tasks.find(x => x.id === id); if (t && t.dueDate) downloadIcs(`tasca-${t.dueDate}.ics`, [t]); };
 
-    window.toggleMat = (id) => { const m = state.materials.find(x => x.id === id); if (m) { m.done = !m.done; saveState(); } };
-    window.delMat = (id) => { state.materials = state.materials.filter(x => x.id !== id); saveState(); };
-    window.updLine = (id, k, v) => { const l = state.budget.lines.find(x => x.id === id); if (l) { l[k] = k === 'concept' ? v : (v === '' ? null : Number(v)); saveState(); } };
-    window.delLine = (id) => { state.budget.lines = state.budget.lines.filter(x => x.id !== id); saveState(); };
-    window.delHist = (id) => { state.history = state.history.filter(x => x.id !== id); saveState(); };
+    window.toggleMat = (id) => { const m = state.materials.find(x => x.id === id); if (m) { m.done = !m.done; saveState({ skipSettings: true }); } };
+    window.delMat = (id) => { state.materials = state.materials.filter(x => x.id !== id); saveState({ skipSettings: true }); };
+    window.updLine = (id, k, v) => { const l = state.budget.lines.find(x => x.id === id); if (l) { l[k] = k === 'concept' ? v : (v === '' ? null : Number(v)); saveState({ skipSettings: true }); } };
+    window.delLine = (id) => { state.budget.lines = state.budget.lines.filter(x => x.id !== id); saveState({ skipSettings: true }); };
+    window.delHist = (id) => { state.history = state.history.filter(x => x.id !== id); saveState({ skipSettings: true }); };
 
     window.moveTab = (i, dir) => { const n = i + dir; if (n < 0 || n >= state.settings.tabs.length) return; const a = state.settings.tabs; [a[i], a[n]] = [a[n], a[i]]; saveState(); };
-    window.renameTab = (i, v) => { if (v.trim()) { state.settings.tabs[i].label = v.trim(); saveState(); } };
+    window.renameTab = (i, v) => { if (v.trim()) { state.settings.tabs[i].label = v.trim(); saveState({ skipSettings: true }); } };
     window.toggleTab = (i) => { state.settings.tabs[i].visible = !state.settings.tabs[i].visible; saveState(); };
-    window.updTag = (i, k, v) => { if (v.trim()) { state.settings.tags[i][k] = v.trim(); saveState(); } };
+    window.updTag = (i, k, v) => { if (v.trim()) { state.settings.tags[i][k] = v.trim(); saveState({ skipSettings: true }); } };
     window.delTag = (i) => { if (state.settings.tags.length > 1) { state.settings.tags.splice(i, 1); saveState(); } };
 
     document.getElementById('btn-fab-audio').onclick = toggleAudioAI;
-    document.getElementById('btn-theme').onclick = () => { state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'; saveState(); };
+    document.getElementById('btn-theme').onclick = () => { state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'; saveState({ skipSettings: true }); };
     document.getElementById('btn-settings').onclick = openSettings;
 
     document.getElementById('btn-save-task').onclick = async () => {
@@ -1180,7 +1202,7 @@ Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
       else { task = { id: uid(), ...obj, gcalEventId: '', done: false }; state.tasks.unshift(task); }
       closeTaskModal();
       if (document.getElementById('t-send-gcal').checked && task.dueDate && isGcalOk()) await pushTaskGcal(task);
-      saveState();
+      saveState({ skipSettings: true });
       toast('Tasca desada');
     };
 
@@ -1207,7 +1229,7 @@ Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
       if (!done.length) { toast('Cap tasca feta'); return; }
       state.history.unshift({ id: uid(), title: `Tasques arxivades (${done.length})`, text: done.map(t => `[${t.tag}] ${t.text}`).join('\n') });
       state.tasks = state.tasks.filter(t => !t.done);
-      saveState();
+      saveState({ skipSettings: true });
       toast('Arxivades a l\'Historial');
     };
 
@@ -1226,38 +1248,53 @@ Analitza l'àudio i retorna NOMÉS un JSON vàlid amb aquesta estructura:
       state.materials.unshift({ id: uid(), desc, qty: document.getElementById('mat-qty').value.trim() || 'Per definir', cat: document.getElementById('mat-cat').value, done: false });
       document.getElementById('mat-desc').value = '';
       document.getElementById('mat-qty').value = '';
-      saveState();
+      saveState({ skipSettings: true });
     };
     document.getElementById('btn-copy-materials').onclick = () => copyText(state.materials.map(m => `${m.done?'✓':'☐'} [${m.cat}] ${m.desc} (${m.qty})`).join('\n') || 'Buit');
-    document.getElementById('btn-clear-bought').onclick = () => { state.materials = state.materials.filter(m => !m.done); saveState(); };
+    document.getElementById('btn-clear-bought').onclick = () => { state.materials = state.materials.filter(m => !m.done); saveState({ skipSettings: true }); };
 
-    document.getElementById('budget-title').oninput = (e) => { state.budget.title = e.target.value; saveState(); };
-    document.getElementById('budget-iva').onchange = (e) => { state.budget.iva = Number(e.target.value); saveState(); };
-    document.getElementById('btn-add-line').onclick = () => { state.budget.lines.push({ id: uid(), concept: '', qty: 1, price: null }); saveState(); };
-    document.getElementById('btn-clear-budget').onclick = () => { state.budget = { title: '', iva: state.settings.defaultIva, lines: [] }; saveState(); };
+    document.getElementById('budget-title').oninput = (e) => { state.budget.title = e.target.value; persistOnly(); };
+    document.getElementById('budget-iva').onchange = (e) => { state.budget.iva = Number(e.target.value); saveState({ skipSettings: true }); };
+    document.getElementById('btn-add-line').onclick = () => { state.budget.lines.push({ id: uid(), concept: '', qty: 1, price: null }); saveState({ skipSettings: true }); };
+    document.getElementById('btn-clear-budget').onclick = () => { state.budget = { title: '', iva: state.settings.defaultIva, lines: [] }; saveState({ skipSettings: true }); };
     document.getElementById('btn-copy-budget').onclick = () => copyText(`PRESSUPOST: ${state.budget.title || 'Esborrany'}\n` + state.budget.lines.map(l => `• ${l.concept} (${l.qty}x) = ${fmtMoney((l.qty||0)*(l.price||0))}`).join('\n') + `\nTotal: ${document.getElementById('budget-total').textContent}`);
     document.getElementById('btn-save-budget').onclick = () => {
       if (!state.budget.lines.length) { toast('Afegeix alguna línia primer'); return; }
       const txt = state.budget.lines.map(l => `• ${l.concept} (${l.qty}x) = ${fmtMoney((l.qty||0)*(l.price||0))}`).join('\n') + `\nTotal: ${document.getElementById('budget-total').textContent}`;
       state.history.unshift({ id: uid(), title: state.budget.title || 'Pressupost', text: txt });
-      saveState();
+      saveState({ skipSettings: true });
       toast('Desat a l\'Historial');
     };
 
     document.getElementById('history-search').oninput = renderHistory;
 
-    document.getElementById('cfg-gemini-key').onchange = (e) => { state.settings.geminiKey = e.target.value.trim(); saveState(); };
-    document.getElementById('cfg-gemini-model').onchange = (e) => { state.settings.geminiModel = e.target.value; saveState(); };
-    document.getElementById('cfg-gcal-url').onchange = (e) => { state.settings.gcalUrl = e.target.value.trim(); saveState(); };
-    document.getElementById('cfg-gcal-key').onchange = (e) => { state.settings.gcalKey = e.target.value.trim(); saveState(); };
-    document.getElementById('cfg-theme').onchange = (e) => { state.settings.theme = e.target.value; saveState(); };
-    document.getElementById('cfg-currency').onchange = (e) => { state.settings.currency = e.target.value; saveState(); };
-    document.getElementById('cfg-iva').onchange = (e) => { state.settings.defaultIva = Number(e.target.value); state.budget.iva = Number(e.target.value); saveState(); };
+    const bindCfgInput = (id, fn) => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', fn);
+      el.addEventListener('change', fn);
+    };
+    bindCfgInput('cfg-gemini-key', (e) => { state.settings.geminiKey = e.target.value.trim(); persistOnly(); });
+    bindCfgInput('cfg-gemini-model', (e) => { state.settings.geminiModel = e.target.value; persistOnly(); });
+    bindCfgInput('cfg-gcal-url', (e) => { state.settings.gcalUrl = e.target.value.trim(); persistOnly(); syncGcalBadge(); });
+    bindCfgInput('cfg-gcal-key', (e) => { state.settings.gcalKey = e.target.value.trim(); persistOnly(); syncGcalBadge(); });
+    bindCfgInput('cfg-theme', (e) => {
+      state.settings.theme = e.target.value;
+      persistOnly();
+      document.documentElement.classList.toggle('dark', state.settings.theme === 'dark');
+      document.getElementById('btn-theme').textContent = state.settings.theme === 'dark' ? '☀️' : '🌙';
+    });
+    bindCfgInput('cfg-currency', (e) => { state.settings.currency = e.target.value; persistOnly(); });
+    bindCfgInput('cfg-iva', (e) => {
+      state.settings.defaultIva = Number(e.target.value);
+      state.budget.iva = Number(e.target.value);
+      persistOnly();
+    });
 
     document.getElementById('btn-test-gcal').onclick = async () => {
       state.settings.gcalUrl = document.getElementById('cfg-gcal-url').value.trim();
       state.settings.gcalKey = document.getElementById('cfg-gcal-key').value.trim();
-      saveState();
+      persistOnly();
+      syncGcalBadge();
       const box = document.getElementById('cfg-test-msg');
       box.className = 'status-box'; box.textContent = 'Provant connexió...'; box.classList.remove('hidden');
       try {
